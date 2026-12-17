@@ -1,0 +1,3721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="haven">
+  <title>Sheet Music &amp; Piano Study — From First Note to Happy Birthday</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Haven surfaces */
+      --background: #f5f6f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #e3ebe2;
+      --surface-container-high: #dbe2dd;
+
+      /* Ink */
+      --on-surface: #23272a;
+      --on-surface-variant: #5c6468;
+
+      /* Rules */
+      --outline: #c9d0cc;
+      --outline-variant: #dde2df;
+
+      /* Accents */
+      --primary: #3c5a6e;
+      --on-primary: #ffffff;
+      --primary-container: #e2e9ee;
+      --on-primary-container: #2a4152;
+      --secondary: #4f6b53;
+      --tertiary: #5f7c63;
+      --error: #a63d32;
+      --error-container: #f9e9e7;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #3c5a6e;
+      --data-2: #5f7c63;
+      --data-3: #a8694a;
+      --data-4: #8a7a68;
+      --data-context: #c3cac6;
+
+      /* Fonts */
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Hanken Grotesk', sans-serif;
+      --font-label: 'Outfit', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Haven effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      /* Shared semantic & music tokens */
+      --positive: #3b6e4c;
+      --positive-container: #e3ebe2;
+      --warning: #9a6523;
+      --warning-container: #f5ecdc;
+      --focus: #3c5a6e;
+
+      /* Piano & notation tokens */
+      --piano-bed: #eef1ef;
+      --piano-white: #ffffff;
+      --piano-white-hover: #edf2f5;
+      --piano-white-active: #c9dce8;
+      --piano-black: #23272a;
+      --piano-black-hover: #3c5a6e;
+      --piano-black-active: #5f7c63;
+      --piano-target-fill: #e3ebe2;
+      --piano-target-edge: #3c5a6e;
+      --staff-line: #8c969b;
+      --staff-ink: #23272a;
+      --note-landmark: #a8694a;
+      --note-active: #3c5a6e;
+      --note-done: #4f6b53;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.03125rem);
+      --label-size: 0.8125rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Typography helpers */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .headline strong, .headline b { font-weight: 600; }
+
+    .display-title { font-size: var(--display-size); }
+    .section-title { font-size: var(--headline-size); }
+    .subhead-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .label-quiet {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      text-transform: none;
+      color: var(--on-surface-variant);
+    }
+
+    .caption-sage {
+      font-family: var(--font-body);
+      font-weight: 500;
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0;
+      font-size: 0.9375rem;
+    }
+
+    .mono-readout {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prose {
+      max-width: 66ch;
+      margin: 0;
+    }
+    .prose + .prose { margin-top: var(--space-sm); }
+
+    /* Haven hairline panel */
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--elevation);
+      padding: var(--space-lg);
+    }
+    .panel-sage {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      border: var(--hairline-control);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn-sage {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn-sage:hover:not(:disabled) {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.875rem;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.7rem;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .tag-slate {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-warn {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    /* Form inputs */
+    .field-group {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+    .text-input {
+      min-height: 44px;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      width: 100%;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+    .inline-error {
+      color: var(--error);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-top: var(--space-xs);
+    }
+
+    /* Entry screen */
+    .entry-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      padding-top: var(--space-lg);
+    }
+    .entry-roadmap {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .roadmap-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: baseline;
+      padding: var(--space-xs) 0;
+    }
+    .roadmap-num {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--primary);
+      font-weight: 500;
+      background: var(--primary-container);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+    }
+    .resume-box {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Top Workspace Header */
+    .study-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .topbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* 5-Module Stepper */
+    .module-stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .module-step-btn {
+      display: grid;
+      gap: 0.25rem;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 68px;
+      border-radius: var(--rounded-lg);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .module-step-btn:hover:not(:disabled) {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .module-step-btn.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .module-step-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: var(--background);
+    }
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .step-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 0.875rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+
+    /* Module Header & Lesson/Quiz Tabs */
+    .module-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .tab-bar {
+      display: inline-flex;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 0.25rem;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.45rem 1.05rem;
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Lesson Content Layout */
+    .lesson-stack {
+      display: grid;
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .lesson-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .lesson-section + .lesson-section {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .key-points-list {
+      margin: var(--space-sm) 0 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .key-points-list li {
+      max-width: 64ch;
+    }
+
+    /* Visual Diagram Frame */
+    .diagram-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .diagram-scroll {
+      overflow-x: auto;
+      padding-bottom: var(--space-xs);
+    }
+    .diagram-box svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Interactive Piano + Live Staff Lab */
+    .piano-lab {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .lab-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+
+    .live-staff-wrap {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 215px;
+      display: grid;
+      align-items: center;
+    }
+
+    /* Playable Piano Keyboard */
+    .piano-scroll {
+      overflow-x: auto;
+      padding: var(--space-sm) var(--space-xs);
+      background: var(--piano-bed);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .piano-keyboard {
+      position: relative;
+      height: 184px;
+      margin: 0 auto;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .piano-key-white {
+      position: absolute;
+      top: 0;
+      height: 180px;
+      background: var(--piano-white);
+      border: 1px solid var(--outline);
+      border-radius: 0 0 6px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 0.5rem;
+      gap: 0.15rem;
+      color: var(--on-surface-variant);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .piano-key-white:hover {
+      background: var(--piano-white-hover);
+    }
+    .piano-key-white.is-target {
+      background: var(--piano-target-fill);
+      border-color: var(--piano-target-edge);
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+    .piano-key-white.is-active {
+      background: var(--piano-white-active);
+      border-color: var(--primary);
+      color: var(--on-surface);
+    }
+    .piano-key-black {
+      position: absolute;
+      top: 0;
+      height: 112px;
+      z-index: 3;
+      background: var(--piano-black);
+      border: 1px solid var(--on-surface);
+      border-radius: 0 0 5px 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 0.35rem;
+      color: var(--on-primary);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .piano-key-black:hover {
+      background: var(--piano-black-hover);
+    }
+    .piano-key-black.is-target {
+      background: var(--primary);
+    }
+    .piano-key-black.is-active {
+      background: var(--piano-black-active);
+    }
+    .key-landmark-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--rounded-full);
+      background: var(--note-landmark);
+      display: inline-block;
+    }
+    .key-finger-badge {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 0.3rem;
+      border-radius: var(--rounded);
+    }
+
+    /* Interactive Song / Practice Score */
+    .song-score-box {
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .phrase-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Quiz View */
+    .quiz-container {
+      margin-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .quiz-notice {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      font-size: 0.9rem;
+    }
+    .question-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .question-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .options-grid {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 46px;
+      padding: 0.65rem var(--space-md);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .option-label:hover {
+      background: var(--surface-container-high);
+    }
+    .option-label.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .option-label.is-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+    }
+    .option-label.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+    .option-label input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .quiz-result-banner {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Study Data & Export Drawer/Panel */
+    .data-table-wrap {
+      overflow-x: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .data-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-control);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      font-variant-numeric: tabular-nums;
+      vertical-align: top;
+    }
+    .data-table tr:hover td {
+      background: var(--surface-container-high);
+    }
+
+    .summary-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .stat-tile {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .stat-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0 0;
+    }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 820px) {
+      .entry-layout {
+        grid-template-columns: 1fr;
+      }
+      .module-stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .module-stepper {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== ENTRY SCREEN ==================== -->
+    <section id="entry-screen" aria-labelledby="entry-title">
+      <div class="entry-layout">
+        <div class="panel">
+          <span class="tag">Interactive Music Study · 5 Modules</span>
+          <h1 id="entry-title" class="headline display-title" style="margin-top: var(--space-sm);">
+            Learn to read <strong>sheet music and play the piano</strong>
+          </h1>
+          <p class="caption-sage">
+            From your very first key to playing a C Major Chord and “Happy Birthday to You.”
+          </p>
+          <div style="margin-top: var(--space-md);">
+            <p class="prose">
+              This guided five-part study introduces piano layout, musical landmark notes, intervals, rhythm, and chords using a live interactive piano connected directly to musical notation.
+            </p>
+            <p class="prose">
+              In each module, you will explore the visual lesson and practice on the piano first, then switch to the <strong>Quiz</strong> tab to answer five short questions. Any score unlocks the next module right away.
+            </p>
+          </div>
+
+          <form id="entry-form" onsubmit="handleEntrySubmit(event)" style="margin-top: var(--space-lg); display: grid; gap: var(--space-md); max-width: 440px;">
+            <div class="field-group">
+              <label for="participant-id-input" class="field-label">Participant ID</label>
+              <span class="field-hint">Enter the identifier assigned for your session (for example, Participant 1).</span>
+              <input
+                type="text"
+                id="participant-id-input"
+                class="text-input"
+                autocomplete="off"
+                placeholder="Participant 1"
+                required
+              >
+              <div id="entry-error" class="inline-error hidden" role="alert"></div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+              <button type="submit" class="btn btn-primary">
+                <span>Let’s learn Sheet Music</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <button type="button" class="btn btn-sm" onclick="toggleStudyDataPanel()">
+                Study Data &amp; Export
+              </button>
+            </div>
+          </form>
+
+          <div id="resume-session-box" class="resume-box hidden">
+            <span class="label-quiet">Saved sessions found in this workspace</span>
+            <div id="resume-session-list" style="display: flex; flex-wrap: wrap; gap: var(--space-sm);"></div>
+          </div>
+        </div>
+
+        <aside class="panel" aria-label="Study Curriculum">
+          <span class="label-quiet">Five-module learning path</span>
+          <h2 class="subhead-title" style="margin-top: var(--space-xs);">What you will master</h2>
+          <div class="entry-roadmap">
+            <div class="roadmap-row">
+              <span class="roadmap-num">01</span>
+              <div>
+                <strong>88-Key Layout &amp; Musical Alphabet</strong>
+                <div class="label-quiet">Black-key patterns, octaves, Middle C, half/whole steps, and fingers 1–5.</div>
+              </div>
+            </div>
+            <div class="roadmap-row">
+              <span class="roadmap-num">02</span>
+              <div>
+                <strong>The Grand Staff &amp; Landmark Notes</strong>
+                <div class="label-quiet">Treble (G) clef, Bass (F) clef, and Middle C as your reading anchor.</div>
+              </div>
+            </div>
+            <div class="roadmap-row">
+              <span class="roadmap-num">03</span>
+              <div>
+                <strong>Intervals, Note Values &amp; Rhythm</strong>
+                <div class="label-quiet">Steps, skips, leaps, quarter/half/dotted-half/eighth notes, and 3/4 time.</div>
+              </div>
+            </div>
+            <div class="roadmap-row">
+              <span class="roadmap-num">04</span>
+              <div>
+                <strong>C Major Scale &amp; C Major Chord</strong>
+                <div class="label-quiet">W–W–H–W–W–W–H formula and stacking C–E–G with fingers 1–3–5.</div>
+              </div>
+            </div>
+            <div class="roadmap-row">
+              <span class="roadmap-num">05</span>
+              <div>
+                <strong>Playing “Happy Birthday to You”</strong>
+                <div class="label-quiet">Reading 3/4 pickup notes, octave leaps, and finishing with a C Major Chord.</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== LEARNING WORKSPACE ==================== -->
+    <section id="workspace-screen" class="hidden" aria-label="Sheet Music Study Workspace">
+      <!-- Top Bar -->
+      <header class="study-topbar">
+        <div class="topbar-left">
+          <div>
+            <span class="label-quiet">Active participant</span>
+            <div style="display: flex; align-items: center; gap: var(--space-sm); margin-top: 2px;">
+              <strong id="topbar-participant-id" class="mono-readout">Participant 1</strong>
+              <span id="topbar-progress-tag" class="tag">0 / 5 Quizzes Done</span>
+              <span id="topbar-score-tag" class="tag tag-slate">Score: 0 / 25</span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-sm" onclick="toggleStudyDataPanel()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Study Data &amp; Export</span>
+          </button>
+          <button type="button" class="btn btn-sm" onclick="returnToEntry()">Switch Participant</button>
+        </div>
+      </header>
+
+      <!-- 5-Module Stepper -->
+      <nav id="module-stepper" class="module-stepper" aria-label="Modules"></nav>
+
+      <!-- Active Module Panel -->
+      <main id="module-stage" class="panel">
+        <div class="module-header-bar">
+          <div>
+            <span id="module-kicker" class="label-quiet">Module 1 of 5</span>
+            <h1 id="module-heading" class="headline section-title" style="margin-top: 2px;"></h1>
+            <p id="module-subtitle" class="caption-sage"></p>
+          </div>
+          <div class="tab-bar" role="tablist" aria-label="Module mode">
+            <button
+              type="button"
+              id="tab-lesson-btn"
+              class="tab-btn"
+              role="tab"
+              aria-selected="true"
+              onclick="switchModuleTab('lesson')"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Module Lesson</span>
+            </button>
+            <button
+              type="button"
+              id="tab-quiz-btn"
+              class="tab-btn"
+              role="tab"
+              aria-selected="false"
+              onclick="switchModuleTab('quiz')"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span id="tab-quiz-label">Quiz (5 Questions)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== LESSON TAB VIEW ==================== -->
+        <div id="lesson-view" class="lesson-stack" role="tabpanel" aria-labelledby="tab-lesson-btn">
+          <!-- Module-specific lesson text & visual diagrams injected here -->
+          <div id="lesson-content-host"></div>
+
+          <!-- Interactive Piano + Live Grand Staff Lab (ONLY inside #lesson-view so hidden during quiz!) -->
+          <section class="piano-lab" aria-label="Interactive Piano and Live Sheet Music">
+            <div class="lab-header">
+              <div>
+                <span class="label-quiet">Interactive practice instrument</span>
+                <h2 class="subhead-title">Play the piano &amp; watch the sheet music update live</h2>
+              </div>
+              <div class="lab-controls">
+                <button type="button" class="btn btn-sm" id="toggle-labels-btn" onclick="toggleKeyLabels()">
+                  Key Labels: On
+                </button>
+                <button type="button" class="btn btn-sm" onclick="playCMajorChordDemo()">
+                  Play C Major Chord (C–E–G)
+                </button>
+                <button type="button" class="btn btn-sm" onclick="clearLiveNotes()">
+                  Clear Staff
+                </button>
+              </div>
+            </div>
+
+            <div class="lab-status-strip">
+              <div>
+                <span class="label-quiet">Currently sounding / last played: </span>
+                <strong id="live-note-readout" class="mono-readout">Press any piano key below (or keys A–K on your keyboard)</strong>
+              </div>
+              <div id="practice-goal-pill" class="tag">Ready to practice</div>
+            </div>
+
+            <!-- Live Grand Staff SVG -->
+            <div class="live-staff-wrap" id="live-staff-container" aria-live="polite"></div>
+
+            <!-- Playable Piano Keyboard (C3 to A5) -->
+            <div class="piano-scroll">
+              <div id="piano-keyboard" class="piano-keyboard" role="group" aria-label="Interactive Piano Keyboard C3 to A5"></div>
+            </div>
+
+            <div class="label-quiet">
+              Tip: Click or tap any key, or use your computer keyboard (<span class="mono-readout">A S D F G H J K</span> for C4–C5, <span class="mono-readout">W E T Y U</span> for sharps/flats). Orange dots mark your three Landmarks: Bass F3, Middle C4, and Treble G4.
+            </div>
+          </section>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); padding-top: var(--space-sm);">
+            <span class="label-quiet">Finished exploring this lesson? Test your recall in the Quiz tab (the piano and visuals will hide).</span>
+            <button type="button" class="btn btn-primary" onclick="switchModuleTab('quiz')">
+              <span>Take Module Quiz (5 Questions)</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== QUIZ TAB VIEW ==================== -->
+        <div id="quiz-view" class="quiz-container hidden" role="tabpanel" aria-labelledby="tab-quiz-btn">
+          <div class="quiz-notice">
+            <span><strong>Study Quiz Mode:</strong> Module lesson visuals, diagrams, and the interactive piano are hidden while you answer these 5 questions.</span>
+            <span class="mono-readout" id="quiz-status-readout">0 / 5 answered</span>
+          </div>
+
+          <div id="quiz-result-banner" class="quiz-result-banner hidden" aria-live="polite"></div>
+
+          <form id="quiz-form" onsubmit="submitModuleQuiz(event)" style="display: grid; gap: var(--space-md);">
+            <div id="quiz-questions-host" style="display: grid; gap: var(--space-md);"></div>
+
+            <div id="quiz-submit-error" class="inline-error hidden" role="alert"></div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md);">
+              <button type="button" class="btn" onclick="switchModuleTab('lesson')">
+                Back to Module Lesson
+              </button>
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+                <button type="submit" id="quiz-submit-btn" class="btn btn-primary">
+                  Submit Quiz &amp; Record Score
+                </button>
+                <button type="button" id="next-module-btn" class="btn btn-sage hidden" onclick="goToNextModule()">
+                  Continue to Next Module
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== STUDY DATA & EXPORT PANEL ==================== -->
+    <section id="study-data-panel" class="panel hidden" aria-label="User Study Data and Export">
+      <div class="module-header-bar">
+        <div>
+          <span class="label-quiet">Researcher &amp; study telemetry</span>
+          <h2 class="headline section-title">Recorded <strong>Study Data &amp; Export</strong></h2>
+          <p class="caption-sage">All participant IDs, module timestamps, practice milestones, quiz selections, and scores are stored locally for export.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportStudyCSV()">
+            Download CSV
+          </button>
+          <button type="button" class="btn btn-sm" onclick="exportStudyJSON()">
+            Download JSON
+          </button>
+          <button type="button" class="btn btn-sm" id="reset-study-btn" onclick="resetAllStudyData(this)">
+            Clear All Data
+          </button>
+          <button type="button" class="btn btn-sm" onclick="toggleStudyDataPanel(false)">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <div id="study-summary-stats" class="summary-stats-grid" style="margin-top: var(--space-lg);"></div>
+
+      <div style="margin-top: var(--space-lg);">
+        <h3 class="subhead-title" style="margin-bottom: var(--space-sm);">Participant Progress &amp; Quiz Log</h3>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Participant ID</th>
+                <th>Module</th>
+                <th>Score</th>
+                <th>Lesson Opened</th>
+                <th>Quiz Submitted</th>
+                <th>Answer Breakdown</th>
+              </tr>
+            </thead>
+            <tbody id="study-log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="export-feedback" class="label-quiet" style="margin-top: var(--space-md);"></div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Sheet Music &amp; Piano Learning Study · Built for beginner music reading research (C Major Chord &amp; Happy Birthday to You).</span>
+      <span>Content adapted from beginner piano pedagogy on Landmark Notes, Musicnotes notation guides, and Musika keyboard fundamentals.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ==========================================================================
+       1. MUSICAL DATA & SYNTHESIS ENGINE (C3 to A5)
+       ========================================================================== */
+    const PIANO_KEYS = [
+      { id: `C3`,  name: `C`,  accidental: ``,  octave: 3, midi: 48, step: 0,  isBlack: false, clef: `bass`,   landmark: `` },
+      { id: `C#3`, name: `C`,  accidental: `#`, octave: 3, midi: 49, step: 0,  isBlack: true,  clef: `bass`,   landmark: `` },
+      { id: `D3`,  name: `D`,  accidental: ``,  octave: 3, midi: 50, step: 1,  isBlack: false, clef: `bass`,   landmark: `` },
+      { id: `D#3`, name: `D`,  accidental: `#`, octave: 3, midi: 51, step: 1,  isBlack: true,  clef: `bass`,   landmark: `` },
+      { id: `E3`,  name: `E`,  accidental: ``,  octave: 3, midi: 52, step: 2,  isBlack: false, clef: `bass`,   landmark: `` },
+      { id: `F3`,  name: `F`,  accidental: ``,  octave: 3, midi: 53, step: 3,  isBlack: false, clef: `bass`,   landmark: `Bass F` },
+      { id: `F#3`, name: `F`,  accidental: `#`, octave: 3, midi: 54, step: 3,  isBlack: true,  clef: `bass`,   landmark: `` },
+      { id: `G3`,  name: `G`,  accidental: ``,  octave: 3, midi: 55, step: 4,  isBlack: false, clef: `bass`,   landmark: `` },
+      { id: `G#3`, name: `G`,  accidental: `#`, octave: 3, midi: 56, step: 4,  isBlack: true,  clef: `bass`,   landmark: `` },
+      { id: `A3`,  name: `A`,  accidental: ``,  octave: 3, midi: 57, step: 5,  isBlack: false, clef: `bass`,   landmark: `` },
+      { id: `A#3`, name: `A`,  accidental: `#`, octave: 3, midi: 58, step: 5,  isBlack: true,  clef: `bass`,   landmark: `` },
+      { id: `B3`,  name: `B`,  accidental: ``,  octave: 3, midi: 59, step: 6,  isBlack: false, clef: `bass`,   landmark: `` },
+
+      { id: `C4`,  name: `C`,  accidental: ``,  octave: 4, midi: 60, step: 7,  isBlack: false, clef: `treble`, landmark: `Middle C` },
+      { id: `C#4`, name: `C`,  accidental: `#`, octave: 4, midi: 61, step: 7,  isBlack: true,  clef: `treble`, landmark: `` },
+      { id: `D4`,  name: `D`,  accidental: ``,  octave: 4, midi: 62, step: 8,  isBlack: false, clef: `treble`, landmark: `` },
+      { id: `D#4`, name: `D`,  accidental: `#`, octave: 4, midi: 63, step: 8,  isBlack: true,  clef: `treble`, landmark: `` },
+      { id: `E4`,  name: `E`,  accidental: ``,  octave: 4, midi: 64, step: 9,  isBlack: false, clef: `treble`, landmark: `` },
+      { id: `F4`,  name: `F`,  accidental: ``,  octave: 4, midi: 65, step: 10, isBlack: false, clef: `treble`, landmark: `` },
+      { id: `F#4`, name: `F`,  accidental: `#`, octave: 4, midi: 66, step: 10, isBlack: true,  clef: `treble`, landmark: `` },
+      { id: `G4`,  name: `G`,  accidental: ``,  octave: 4, midi: 67, step: 11, isBlack: false, clef: `treble`, landmark: `Treble G` },
+      { id: `G#4`, name: `G`,  accidental: `#`, octave: 4, midi: 68, step: 11, isBlack: true,  clef: `treble`, landmark: `` },
+      { id: `A4`,  name: `A`,  accidental: ``,  octave: 4, midi: 69, step: 12, isBlack: false, clef: `treble`, landmark: `` },
+      { id: `A#4`, name: `A`,  accidental: `#`, octave: 4, midi: 70, step: 12, isBlack: true,  clef: `treble`, landmark: `` },
+      { id: `B4`,  name: `B`,  accidental: ``,  octave: 4, midi: 71, step: 13, isBlack: false, clef: `treble`, landmark: `` },
+
+      { id: `C5`,  name: `C`,  accidental: ``,  octave: 5, midi: 72, step: 14, isBlack: false, clef: `treble`, landmark: `` },
+      { id: `C#5`, name: `C`,  accidental: `#`, octave: 5, midi: 73, step: 14, isBlack: true,  clef: `treble`, landmark: `` },
+      { id: `D5`,  name: `D`,  accidental: ``,  octave: 5, midi: 74, step: 15, isBlack: false, clef: `treble`, landmark: `` },
+      { id: `D#5`, name: `D`,  accidental: `#`, octave: 5, midi: 75, step: 15, isBlack: true,  clef: `treble`, landmark: `` },
+      { id: `E5`,  name: `E`,  accidental: ``,  octave: 5, midi: 76, step: 16, isBlack: false, clef: `treble`, landmark: `` },
+      { id: `F5`,  name: `F`,  accidental: ``,  octave: 5, midi: 77, step: 17, isBlack: false, clef: `treble`, landmark: `` },
+      { id: `F#5`, name: `F`,  accidental: `#`, octave: 5, midi: 78, step: 17, isBlack: true,  clef: `treble`, landmark: `` },
+      { id: `G5`,  name: `G`,  accidental: ``,  octave: 5, midi: 79, step: 18, isBlack: false, clef: `treble`, landmark: `` },
+      { id: `G#5`, name: `G`,  accidental: `#`, octave: 5, midi: 80, step: 18, isBlack: true,  clef: `treble`, landmark: `` },
+      { id: `A5`,  name: `A`,  accidental: ``,  octave: 5, midi: 81, step: 19, isBlack: false, clef: `treble`, landmark: `` }
+    ];
+
+    const KEYBOARD_SHORTCUTS = {
+      a: `C4`, w: `C#4`, s: `D4`, e: `D#4`, d: `E4`, f: `F4`, t: `F#4`,
+      g: `G4`, y: `G#4`, h: `A4`, u: `A#4`, j: `B4`, k: `C5`, o: `C#5`,
+      l: `D5`, p: `D#5`
+    };
+
+    const HAPPY_BIRTHDAY_NOTES = [
+      { note: `G4`,  dur: 0.5, type: `eighth`,      lyric: `Hap-`,  bar: 0, finger: `1` },
+      { note: `G4`,  dur: 0.5, type: `eighth`,      lyric: `py`,    bar: 0, finger: `1` },
+      { note: `A4`,  dur: 1.0, type: `quarter`,     lyric: `birth-`,bar: 1, finger: `2` },
+      { note: `G4`,  dur: 1.0, type: `quarter`,     lyric: `day`,   bar: 1, finger: `1` },
+      { note: `C5`,  dur: 1.0, type: `quarter`,     lyric: `to`,    bar: 1, finger: `4` },
+      { note: `B4`,  dur: 2.0, type: `half`,        lyric: `you,`,  bar: 2, finger: `3` },
+
+      { note: `G4`,  dur: 0.5, type: `eighth`,      lyric: `Hap-`,  bar: 2, finger: `1` },
+      { note: `G4`,  dur: 0.5, type: `eighth`,      lyric: `py`,    bar: 2, finger: `1` },
+      { note: `A4`,  dur: 1.0, type: `quarter`,     lyric: `birth-`,bar: 3, finger: `2` },
+      { note: `G4`,  dur: 1.0, type: `quarter`,     lyric: `day`,   bar: 3, finger: `1` },
+      { note: `D5`,  dur: 1.0, type: `quarter`,     lyric: `to`,    bar: 3, finger: `5` },
+      { note: `C5`,  dur: 2.0, type: `half`,        lyric: `you,`,  bar: 4, finger: `4` },
+
+      { note: `G4`,  dur: 0.5, type: `eighth`,      lyric: `Hap-`,  bar: 4, finger: `1` },
+      { note: `G4`,  dur: 0.5, type: `eighth`,      lyric: `py`,    bar: 4, finger: `1` },
+      { note: `G5`,  dur: 1.0, type: `quarter`,     lyric: `birth-`,bar: 5, finger: `5` },
+      { note: `E5`,  dur: 1.0, type: `quarter`,     lyric: `day`,   bar: 5, finger: `3` },
+      { note: `C5`,  dur: 1.0, type: `quarter`,     lyric: `dear`,  bar: 5, finger: `2` },
+      { note: `B4`,  dur: 1.0, type: `quarter`,     lyric: `friend`,bar: 6, finger: `2` },
+      { note: `A4`,  dur: 1.0, type: `quarter`,     lyric: `—`,     bar: 6, finger: `1` },
+
+      { note: `F5`,  dur: 0.5, type: `eighth`,      lyric: `Hap-`,  bar: 6, finger: `4` },
+      { note: `F5`,  dur: 0.5, type: `eighth`,      lyric: `py`,    bar: 6, finger: `4` },
+      { note: `E5`,  dur: 1.0, type: `quarter`,     lyric: `birth-`,bar: 7, finger: `3` },
+      { note: `C5`,  dur: 1.0, type: `quarter`,     lyric: `day`,   bar: 7, finger: `1` },
+      { note: `D5`,  dur: 1.0, type: `quarter`,     lyric: `to`,    bar: 7, finger: `2` },
+      { note: `C5`,  dur: 3.0, type: `dotted-half`, lyric: `you!`,  bar: 8, finger: `1` }
+    ];
+
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          audioCtx = new AudioCtx();
+        }
+      }
+      if (audioCtx && audioCtx.state === `suspended`) {
+        audioCtx.resume().catch(function() {});
+      }
+      return audioCtx;
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function playTone(noteId, durationSec) {
+      const keyObj = PIANO_KEYS.find(function(k) { return k.id === noteId; });
+      if (!keyObj) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const dur = durationSec || 0.9;
+      const now = ctx.currentTime;
+      const freq = midiToFreq(keyObj.midi);
+
+      const master = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      filter.type = `lowpass`;
+      filter.frequency.setValueAtTime(Math.min(freq * 6, 4800), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.8, 600), now + dur);
+
+      master.gain.setValueAtTime(0.001, now);
+      master.gain.linearRampToValueAtTime(0.24, now + 0.015);
+      master.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = `triangle`;
+      osc1.frequency.setValueAtTime(freq, now);
+
+      const osc2 = ctx.createOscillator();
+      osc2.type = `sine`;
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.25, now);
+
+      osc1.connect(filter);
+      osc2.connect(g2);
+      g2.connect(filter);
+      filter.connect(master);
+      master.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + dur + 0.05);
+      osc2.stop(now + dur + 0.05);
+    }
+
+    /* ==========================================================================
+       2. CURRICULUM & QUIZ CONTENT (5 PROGRESSIVE MODULES)
+       ========================================================================== */
+    const MODULES = [
+      {
+        id: 1,
+        shortTitle: `88 Keys & Alphabet`,
+        title: `The <strong>88-Key Piano</strong> &amp; Musical Alphabet`,
+        subtitle: `Explore repeating black-key patterns, octaves, Middle C, half steps, and piano fingering.`,
+        practiceGoalText: `Try playing C4–D4–E4–F4–G4 with fingers 1–2–3–4–5`,
+        targetKeys: [`C4`, `D4`, `E4`, `F4`, `G4`],
+        fingerHints: { C4: `1`, D4: `2`, E4: `3`, F4: `4`, G4: `5` },
+        buildLessonHtml: function() {
+          return `
+            <div class="lesson-grid-2">
+              <div class="panel">
+                <span class="label-quiet">Concept 1 · Layout &amp; Alphabet</span>
+                <h2 class="subhead-title" style="margin-top: var(--space-xs);">White keys A–G &amp; black-key groups</h2>
+                <p class="prose" style="margin-top: var(--space-sm);">
+                  A full-size piano has <strong>88 keys</strong> (52 white and 36 black). Rather than memorizing 88 separate names, notice that the black keys repeat in alternating groups of <strong>2 black keys</strong> and <strong>3 black keys</strong>.
+                </p>
+                <ul class="key-points-list">
+                  <li><strong>C is always the white key immediately left of any group of 2 black keys.</strong></li>
+                  <li><strong>F is always the white key immediately left of any group of 3 black keys.</strong></li>
+                  <li>The white keys use only seven letters—<strong>A, B, C, D, E, F, G</strong>—and loop back to A after G.</li>
+                  <li><strong>Middle C (C4)</strong> sits near the center of the 88-key piano (key #40) and anchors both hands.</li>
+                </ul>
+              </div>
+
+              <div class="panel">
+                <span class="label-quiet">Concept 2 · Steps, Accidentals &amp; Fingering</span>
+                <h2 class="subhead-title" style="margin-top: var(--space-xs);">Octaves, half steps &amp; fingers 1–5</h2>
+                <p class="prose" style="margin-top: var(--space-sm);">
+                  An <strong>octave</strong> is a span of 8 white keys from one note name to the next note with the same letter (such as C4 up to C5).
+                </p>
+                <ul class="key-points-list">
+                  <li><strong>Half step (semitone):</strong> The distance from any key to the very next key (white or black). Notice <strong>E to F</strong> and <strong>B to C</strong> are white-key half steps because there is no black key between them.</li>
+                  <li><strong>Whole step:</strong> Two half steps combined (for example, C to D passes over C♯/D♭).</li>
+                  <li><strong>Accidentals:</strong> A <strong>sharp (♯)</strong> raises a note by one half step; a <strong>flat (♭)</strong> lowers it by one half step; a <strong>natural (♮)</strong> cancels them.</li>
+                  <li><strong>Fingering:</strong> On both hands, <strong>Thumb = 1</strong>, Index = 2, Middle = 3, Ring = 4, Pinky = 5.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="diagram-box">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <div>
+                  <span class="label-quiet">Visual guide 1 · Full instrument map</span>
+                  <h3 class="subhead-title">The 88-Key Piano Layout &amp; Octave Map (A0 to C8)</h3>
+                </div>
+                <span class="tag tag-slate" id="octave-inspector-tag">Click any octave bracket below to inspect it</span>
+              </div>
+              <div class="diagram-scroll">${build88KeyDiagramSvg()}</div>
+              <p class="label-quiet" id="octave-inspector-desc">
+                Middle C (C4) sits in Octave 4 near the middle of the keyboard. The highlighted blue bracket (C3–A5) shows the playable 2.5-octave practice piano below.
+              </p>
+            </div>
+
+            <div class="lesson-grid-2">
+              <div class="diagram-box">
+                <span class="label-quiet">Visual guide 2 · Keyboard intervals</span>
+                <h3 class="subhead-title">One Octave: Whole Steps, Half Steps &amp; Accidentals</h3>
+                <div class="diagram-scroll">${buildOctaveStepsDiagramSvg()}</div>
+              </div>
+
+              <div class="diagram-box">
+                <span class="label-quiet">Visual guide 3 · Hand posture</span>
+                <h3 class="subhead-title">Standard Piano Fingering (1–5)</h3>
+                <div class="diagram-scroll">${buildFingeringDiagramSvg()}</div>
+                <p class="label-quiet">
+                  Warm-up exercise: Rest your Right Hand thumb (1) on Middle C4 and play <strong>C–D–E–F–G</strong> with fingers <strong>1–2–3–4–5</strong> on the piano below.
+                </p>
+              </div>
+            </div>
+          `;
+        },
+        questions: [
+          {
+            id: `m1_q1`,
+            prompt: `How many keys are on a standard full-size piano, and how are its black keys organized?`,
+            options: [
+              `72 keys, with black keys grouped in 3s and 4s`,
+              `88 keys, with black keys alternating in groups of 2 and 3`,
+              `64 keys, with a black key between every pair of white keys`,
+              `100 keys, with black keys placed only in the middle octave`
+            ],
+            correctIndex: 1
+          },
+          {
+            id: `m1_q2`,
+            prompt: `Which seven letters make up the musical alphabet on white keys before the pattern repeats?`,
+            options: [
+              `A, B, C, D, E, F, G`,
+              `C, D, E, F, G, H, I`,
+              `A, C, D, E, F, G, H`,
+              `B, C, D, E, F, G, A♯`
+            ],
+            correctIndex: 0
+          },
+          {
+            id: `m1_q3`,
+            prompt: `What is an octave on the piano?`,
+            options: [
+              `Any chord played with four fingers at once`,
+              `A single black key between two white keys`,
+              `A span of 8 white keys from one note name to the next note with the same name (such as C4 to C5)`,
+              `The distance between two adjacent keys, equal to one half step`
+            ],
+            correctIndex: 2
+          },
+          {
+            id: `m1_q4`,
+            prompt: `Which pairs of white keys are only a half step apart because there is no black key between them?`,
+            options: [
+              `C–D and F–G`,
+              `D–E and G–A`,
+              `E–F and B–C`,
+              `C–E and G–B`
+            ],
+            correctIndex: 2
+          },
+          {
+            id: `m1_q5`,
+            prompt: `In standard piano fingering for both the left and right hands, which finger is numbered 1?`,
+            options: [
+              `The index finger`,
+              `The middle finger`,
+              `The pinky finger`,
+              `The thumb`
+            ],
+            correctIndex: 3
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: `Staff & Landmarks`,
+        title: `The <strong>Grand Staff</strong>, Clefs &amp; Landmark Notes`,
+        subtitle: `Connect the Treble and Bass clefs into one alphabet continuum anchored by Middle C, Treble G, and Bass F.`,
+        practiceGoalText: `Find and play all 3 Landmarks: Bass F3, Middle C4, and Treble G4`,
+        targetKeys: [`F3`, `C4`, `G4`],
+        fingerHints: { F3: `LH 2`, C4: `RH 1`, G4: `RH 5` },
+        buildLessonHtml: function() {
+          return `
+            <div class="lesson-grid-2">
+              <div class="panel">
+                <span class="label-quiet">Concept 1 · Beyond Acronyms</span>
+                <h2 class="subhead-title" style="margin-top: var(--space-xs);">One connected musical alphabet</h2>
+                <p class="prose" style="margin-top: var(--space-sm);">
+                  Traditional music classes often rely on separate acronyms like <em>FACE</em>, <em>Every Good Boy Does Fine</em>, or <em>All Cows Eat Grass</em>. A faster approach is to see the <strong>Grand Staff</strong> as a single continuous ladder moving alphabetically up and down.
+                </p>
+                <ul class="key-points-list">
+                  <li>Each staff has <strong>5 lines</strong> and <strong>4 spaces</strong>.</li>
+                  <li>Moving from a line to the very next space moves one letter forward in the alphabet (for example, C → D → E).</li>
+                  <li><strong>Ledger lines</strong> are short extra lines added above or below the 5-line staff for notes like Middle C.</li>
+                </ul>
+              </div>
+
+              <div class="panel">
+                <span class="label-quiet">Concept 2 · The 3 Landmark Notes</span>
+                <h2 class="subhead-title" style="margin-top: var(--space-xs);">Know where you are at a glance</h2>
+                <p class="prose" style="margin-top: var(--space-sm);">
+                  Instead of memorizing every line and space separately, memorize three visual <strong>Landmark Notes</strong> built right into the clef symbols:
+                </p>
+                <ul class="key-points-list">
+                  <li><strong>Middle C (C4):</strong> Sits on its own ledger line between the staves—below the Treble Clef (Right Hand) and above the Bass Clef (Left Hand). Both point to the <strong>same key</strong> on the piano!</li>
+                  <li><strong>Treble G (G4):</strong> The Treble Clef (<strong>G Clef</strong>) spiral curls right around <strong>Line 2</strong> from the bottom—that line is G4.</li>
+                  <li><strong>Bass F (F3):</strong> The Bass Clef (<strong>F Clef</strong>) circle and two dots frame <strong>Line 4</strong> from the bottom—that line is F3.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="diagram-box">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <div>
+                  <span class="label-quiet">Visual guide · Grand Staff anatomy</span>
+                  <h3 class="subhead-title">Treble Clef (G4), Middle C Bridge (C4) &amp; Bass Clef (F3)</h3>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="playLandmarkSequence()">
+                  Hear All 3 Landmarks (F3 → C4 → G4)
+                </button>
+              </div>
+              <div class="diagram-scroll">${buildGrandStaffExplainSvg()}</div>
+              <p class="label-quiet">
+                Practice challenge: Click the three orange-dotted landmark keys (<strong>F3</strong>, <strong>C4</strong>, and <strong>G4</strong>) on the piano below to light up the Landmark Finder badge.
+              </p>
+            </div>
+          `;
+        },
+        questions: [
+          {
+            id: `m2_q1`,
+            prompt: `How many lines and spaces make up a standard musical staff (such as the Treble staff alone)?`,
+            options: [
+              `4 lines and 5 spaces`,
+              `5 lines and 4 spaces`,
+              `6 lines and 5 spaces`,
+              `7 lines and 6 spaces`
+            ],
+            correctIndex: 1
+          },
+          {
+            id: `m2_q2`,
+            prompt: `Why is the Treble Clef also known as the "G Clef"?`,
+            options: [
+              `Its inner curl wraps around Line 2 from the bottom, marking the note G4`,
+              `It only allows you to play notes in the key of G Major`,
+              `Its two dots surround the top line of the staff`,
+              `It stands for "Grand" staff`
+            ],
+            correctIndex: 0
+          },
+          {
+            id: `m2_q3`,
+            prompt: `In the Bass Clef ("F Clef"), which line sits right between the clef’s two dots?`,
+            options: [
+              `Line 1 (bottom line), marking G2`,
+              `Line 2, marking B2`,
+              `Line 4 from the bottom, marking F3`,
+              `Line 5 (top line), marking A3`
+            ],
+            correctIndex: 2
+          },
+          {
+            id: `m2_q4`,
+            prompt: `When Middle C (C4) appears just below the Treble Clef or just above the Bass Clef on its own short ledger line, what does it mean?`,
+            options: [
+              `They are two different keys an octave apart`,
+              `They represent the exact same Middle C key on the piano, played by the right or left hand depending on the clef`,
+              `You should hold the sustain pedal for four beats`,
+              `You should skip Middle C and play D4 instead`
+            ],
+            correctIndex: 1
+          },
+          {
+            id: `m2_q5`,
+            prompt: `When reading piano sheet music on the Grand Staff, which hand generally plays the higher notes written in the Treble Clef?`,
+            options: [
+              `The left hand`,
+              `The right hand`,
+              `Always both hands together on the same key`,
+              `Neither hand—Treble Clef is only for rhythm`
+            ],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: `Intervals & Rhythm`,
+        title: `<strong>Intervals</strong>, Note Values &amp; Time Signatures`,
+        subtitle: `Read steps, skips, and leaps visually—and count quarter, half, dotted-half, and eighth notes in 3/4 time.`,
+        practiceGoalText: `Test intervals (2nd, 3rd, 4th, 5th) and feel the 3/4 waltz pulse`,
+        targetKeys: [`C4`, `E4`, `G4`],
+        fingerHints: { C4: `Root`, E4: `Skip`, G4: `5th` },
+        buildLessonHtml: function() {
+          return `
+            <div class="lesson-grid-2">
+              <div class="panel">
+                <span class="label-quiet">Concept 1 · Patterns &amp; Intervals</span>
+                <h2 class="subhead-title" style="margin-top: var(--space-xs);">Steps, skips &amp; leaps on the staff</h2>
+                <p class="prose" style="margin-top: var(--space-sm);">
+                  An <strong>interval</strong> is the distance between one note and the next. Recognizing visual shapes on the staff lets you read phrases quickly without naming every note one by one:
+                </p>
+                <ul class="key-points-list">
+                  <li><strong>Step (2nd):</strong> Line to the very next space, or space to next line (e.g., C4 → D4).</li>
+                  <li><strong>Skip / Jump (3rd):</strong> Line to the next line, or space to the next space (e.g., C4 → E4). Stacking skips builds chords!</li>
+                  <li><strong>Leap (4th &amp; 5th):</strong> A <strong>4th</strong> goes from line to a farther space (C4 → F4). A <strong>5th</strong> goes from line to a farther line (C4 → G4, connecting Middle C straight to Treble G!).</li>
+                </ul>
+              </div>
+
+              <div class="panel">
+                <span class="label-quiet">Concept 2 · Rhythm, Meter &amp; Tempo</span>
+                <h2 class="subhead-title" style="margin-top: var(--space-xs);">Note heads, stems, flags &amp; time signatures</h2>
+                <p class="prose" style="margin-top: var(--space-sm);">
+                  Each note has up to three parts—a <strong>note head</strong> (filled or open), a <strong>stem</strong>, and a <strong>flag</strong> (or beam connecting fast notes).
+                </p>
+                <ul class="key-points-list">
+                  <li><strong>Quarter note (1 beat):</strong> Filled black head with a stem.</li>
+                  <li><strong>Half note (2 beats):</strong> Open white head with a stem.</li>
+                  <li><strong>Dotted half note (3 beats):</strong> A dot adds <em>half</em> the note’s value (2 + 1 = 3 beats).</li>
+                  <li><strong>Whole note (4 beats):</strong> Open oval with no stem.</li>
+                  <li><strong>Eighth note (1/2 beat):</strong> Filled head with one flag (or beamed in pairs).</li>
+                  <li><strong>Time Signature &amp; Tempo:</strong> The top number sets beats per measure (<strong>3/4</strong> has 3 beats per measure—the waltz meter of “Happy Birthday”; <strong>4/4</strong> has 4). <strong>Tempo (BPM)</strong> sets speed, e.g., 60 BPM = 1 beat per second.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="lesson-grid-2">
+              <div class="diagram-box">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <div>
+                    <span class="label-quiet">Visual guide 1 · Staff spacing</span>
+                    <h3 class="subhead-title">Intervals from Middle C</h3>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+                    <button type="button" class="btn btn-sm" onclick="playIntervalDemo('2nd')">Hear 2nd</button>
+                    <button type="button" class="btn btn-sm" onclick="playIntervalDemo('3rd')">Hear 3rd</button>
+                    <button type="button" class="btn btn-sm" onclick="playIntervalDemo('4th')">Hear 4th</button>
+                    <button type="button" class="btn btn-sm" onclick="playIntervalDemo('5th')">Hear 5th</button>
+                  </div>
+                </div>
+                <div class="diagram-scroll">${buildIntervalsDiagramSvg()}</div>
+              </div>
+
+              <div class="diagram-box">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <div>
+                    <span class="label-quiet">Visual guide 2 · Duration &amp; Rests</span>
+                    <h3 class="subhead-title">Sheet Music Note &amp; Time Symbols</h3>
+                  </div>
+                  <button type="button" class="btn btn-sm" id="metronome-toggle-btn" onclick="toggleMetronome()">
+                    Play 3/4 Beat (96 BPM)
+                  </button>
+                </div>
+                <div class="diagram-scroll">${buildNoteValuesDiagramSvg()}</div>
+                <div class="label-quiet" id="metronome-beat-readout">Metronome stopped · 3/4 time counts 1 – 2 – 3 per measure.</div>
+              </div>
+            </div>
+          `;
+        },
+        questions: [
+          {
+            id: `m3_q1`,
+            prompt: `On the musical staff, moving directly from one line note to the very next line note (such as C4 to E4) is called:`,
+            options: [
+              `A step (interval of a 2nd)`,
+              `A skip (interval of a 3rd)`,
+              `An octave (8 notes apart)`,
+              `A dotted rest`
+            ],
+            correctIndex: 1
+          },
+          {
+            id: `m3_q2`,
+            prompt: `How many beats does a dotted half note receive when a quarter note gets 1 beat?`,
+            options: [
+              `1.5 beats`,
+              `2 beats`,
+              `3 beats (because the dot adds half of the half note’s 2-beat duration)`,
+              `4 beats`
+            ],
+            correctIndex: 2
+          },
+          {
+            id: `m3_q3`,
+            prompt: `What does the top number in a 3/4 time signature tell the musician?`,
+            options: [
+              `There are 3 beats in every measure`,
+              `Every note must be played 3 times`,
+              `The song uses 3 sharps in the key signature`,
+              `The tempo is 30 beats per minute`
+            ],
+            correctIndex: 0
+          },
+          {
+            id: `m3_q4`,
+            prompt: `How does a single eighth note compare in duration to a quarter note?`,
+            options: [
+              `It lasts twice as long as a quarter note`,
+              `It lasts half (1/2) as long as a quarter note`,
+              `It lasts four times as long as a quarter note`,
+              `It adds one full beat to the measure`
+            ],
+            correctIndex: 1
+          },
+          {
+            id: `m3_q5`,
+            prompt: `What does a tempo marking of 60 BPM (beats per minute) mean?`,
+            options: [
+              `Play 60 measures per second`,
+              `Play 60 beats every minute—meaning 1 beat every second`,
+              `Hold every whole note for 60 seconds`,
+              `Play only on the 60th key of the piano`
+            ],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: `C Scale & C Chord`,
+        title: `The <strong>C Major Scale</strong> &amp; Building the <strong>C Major Chord</strong>`,
+        subtitle: `Apply the W–W–H–W–W–W–H pattern to play the C Major Scale, then stack thirds (C–E–G) for the C Major Chord.`,
+        practiceGoalText: `Play C4, E4, and G4 to complete your C Major Chord!`,
+        targetKeys: [`C4`, `E4`, `G4`],
+        fingerHints: { C4: `1`, E4: `3`, G4: `5` },
+        buildLessonHtml: function() {
+          return `
+            <div class="lesson-grid-2">
+              <div class="panel">
+                <span class="label-quiet">Concept 1 · Major Scale Formula</span>
+                <h2 class="subhead-title" style="margin-top: var(--space-xs);">C Major Scale: W–W–H–W–W–W–H</h2>
+                <p class="prose" style="margin-top: var(--space-sm);">
+                  Every major scale in music follows the exact same sequence of Whole (W) and Half (H) steps: <strong>W – W – H – W – W – W – H</strong>. Starting on Middle C gives the <strong>C Major Scale</strong> using <strong>exclusively white keys</strong>:
+                </p>
+                <ul class="key-points-list">
+                  <li><strong>Notes:</strong> C – D – E – F – G – A – B – C (an octave from C4 to C5).</li>
+                  <li><strong>Right Hand fingering:</strong> <strong>1, 2, 3, 1, 2, 3, 4, 5</strong> (tuck thumb 1 smoothly under finger 3 onto F).</li>
+                  <li><strong>Left Hand fingering:</strong> <strong>5, 4, 3, 2, 1, 3, 2, 1</strong> (cross finger 3 over thumb 1 onto A).</li>
+                </ul>
+              </div>
+
+              <div class="panel">
+                <span class="label-quiet">Concept 2 · The C Major Chord</span>
+                <h2 class="subhead-title" style="margin-top: var(--space-xs);">Stacking skips: C – E – G</h2>
+                <p class="prose" style="margin-top: var(--space-sm);">
+                  A basic triad chord is built by stacking two skips (thirds) on top of a root note. Major chords sound <strong>full, bright, and complete</strong> (unlike minor chords, which sound pensive, or diminished chords, which sound tense).
+                </p>
+                <ul class="key-points-list">
+                  <li><strong>Notes of the C Major Chord:</strong> <strong>C</strong> (root), <strong>E</strong> (skip up a 3rd), and <strong>G</strong> (skip up another 3rd).</li>
+                  <li><strong>Right Hand fingering:</strong> Press <strong>1 (Thumb on C4), 3 (Middle on E4), 5 (Pinky on G4)</strong> together!</li>
+                  <li><strong>Left Hand fingering:</strong> Press <strong>5 (Pinky on C3), 3 (Middle on E3), 1 (Thumb on G3)</strong>.</li>
+                  <li><strong>On the staff:</strong> C4–E4–G4 appears as three vertically stacked <em>line–line–line</em> notes.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="lesson-grid-2">
+              <div class="diagram-box">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <div>
+                    <span class="label-quiet">Visual guide 1 · Scale step formula</span>
+                    <h3 class="subhead-title">C Major Scale on the Treble Staff</h3>
+                  </div>
+                  <button type="button" class="btn btn-sm" onclick="playCMajorScaleDemo()">
+                    Play C Major Scale
+                  </button>
+                </div>
+                <div class="diagram-scroll">${buildCMajorScaleSvg()}</div>
+              </div>
+
+              <div class="diagram-box">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <div>
+                    <span class="label-quiet">Visual guide 2 · Stacked triad</span>
+                    <h3 class="subhead-title">C Major Chord (C4 + E4 + G4)</h3>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="playCMajorChordDemo()">
+                    Hear C Major Chord
+                  </button>
+                </div>
+                <div class="diagram-scroll">${buildCMajorChordSvg()}</div>
+                <p class="label-quiet">
+                  Practice challenge: Click <strong>C4</strong>, <strong>E4</strong>, and <strong>G4</strong> on the piano below (or press <span class="mono-readout">A</span>, <span class="mono-readout">D</span>, <span class="mono-readout">G</span> together) to play your own C Major Chord!
+                </p>
+              </div>
+            </div>
+          `;
+        },
+        questions: [
+          {
+            id: `m4_q1`,
+            prompt: `Which pattern of Whole (W) and Half (H) steps builds every Major scale, including C Major?`,
+            options: [
+              `W – H – W – W – H – W – W`,
+              `W – W – H – W – W – W – H`,
+              `H – W – H – W – H – W – H`,
+              `W – W – W – W – H – H – H`
+            ],
+            correctIndex: 1
+          },
+          {
+            id: `m4_q2`,
+            prompt: `Which keys on the piano do you press to play the C Major Scale (C–D–E–F–G–A–B–C)?`,
+            options: [
+              `All white keys from C up to the next C`,
+              `White keys plus F♯ and B♭`,
+              `Only the black keys`,
+              `Every other white key skipping D and F`
+            ],
+            correctIndex: 0
+          },
+          {
+            id: `m4_q3`,
+            prompt: `Which three notes form the C Major Chord (triad)?`,
+            options: [
+              `C, D, and E`,
+              `C, F, and A`,
+              `C, E, and G`,
+              `D, F, and A`
+            ],
+            correctIndex: 2
+          },
+          {
+            id: `m4_q4`,
+            prompt: `What is the standard Right Hand fingering for playing the C Major Chord (C–E–G)?`,
+            options: [
+              `1, 2, 3 (thumb, index, middle)`,
+              `1, 3, 5 (thumb, middle, pinky)`,
+              `2, 3, 4 (index, middle, ring)`,
+              `3, 4, 5 (middle, ring, pinky)`
+            ],
+            correctIndex: 1
+          },
+          {
+            id: `m4_q5`,
+            prompt: `When written as a block chord on the Treble Staff, how do C4, E4, and G4 appear visually?`,
+            options: [
+              `Side by side in a single space`,
+              `Stacked vertically as three line notes (ledger line C4, line 1 E4, line 2 G4)`,
+              `Separated by two ledger lines each`,
+              `In the Bass Clef only`
+            ],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: `Happy Birthday`,
+        title: `Capstone: Playing <strong>“Happy Birthday to You”</strong>`,
+        subtitle: `Combine landmarks, intervals, 3/4 rhythm, and your C Major Chord to read and play the full song.`,
+        practiceGoalText: `Follow the guided cursor or press Listen to Song`,
+        targetKeys: [`G4`],
+        fingerHints: { G4: `Start (1)` },
+        buildLessonHtml: function() {
+          return `
+            <div class="panel-sage">
+              <span class="label-quiet">Capstone goal · Putting everything together</span>
+              <h2 class="subhead-title" style="margin-top: var(--space-xs);">How your reading skills unlock “Happy Birthday to You”</h2>
+              <p class="prose" style="margin-top: var(--space-xs);">
+                Every concept from Modules 1–4 appears in this arrangement in <strong>C Major (all white keys)</strong> and <strong>3/4 time</strong>:
+                it begins right on your <strong>Treble G Landmark (G4)</strong> with two beamed <strong>eighth notes</strong> (“Hap-py”), leaps up an <strong>octave (G4 → G5)</strong> in Phrase 3, finishes on a <strong>dotted half note (C5, 3 beats)</strong>, and resolves with a full <strong>C Major Chord (C–E–G)</strong>!
+              </p>
+            </div>
+
+            <div class="song-score-box">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <div>
+                  <span class="label-quiet">Interactive sheet music · 3/4 time · Key of C Major</span>
+                  <h3 class="subhead-title">“Happy Birthday to You” — Follow-Along Score</h3>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+                  <button type="button" class="btn btn-primary btn-sm" id="play-song-btn" onclick="togglePlayHappyBirthday()">
+                    Listen to Song
+                  </button>
+                  <button type="button" class="btn btn-sage btn-sm" id="guided-song-btn" onclick="startGuidedHappyBirthday()">
+                    Guided Practice (Note by Note)
+                  </button>
+                  <button type="button" class="btn btn-sm" id="song-labels-btn" onclick="toggleSongNoteLabels()">
+                    Note Names: On
+                  </button>
+                </div>
+              </div>
+
+              <div class="lab-status-strip">
+                <div id="guided-status-text" class="mono-readout">
+                  Click “Listen to Song” to watch &amp; hear it, or “Guided Practice” to play each note yourself!
+                </div>
+                <span class="tag tag-slate" id="guided-progress-tag">0 / 25 notes</span>
+              </div>
+
+              <div class="diagram-scroll" id="happy-birthday-score-host"></div>
+            </div>
+          `;
+        },
+        questions: [
+          {
+            id: `m5_q1`,
+            prompt: `Which time signature gives “Happy Birthday to You” its 1–2–3 waltz feel?`,
+            options: [
+              `2/4 time (2 beats per measure)`,
+              `3/4 time (3 quarter-note beats per measure)`,
+              `4/4 time (4 beats per measure)`,
+              `6/8 time (6 half-note beats per measure)`
+            ],
+            correctIndex: 1
+          },
+          {
+            id: `m5_q2`,
+            prompt: `In our C Major arrangement of “Happy Birthday to You,” which landmark note do the opening two eighth notes (“Hap-py”) start on?`,
+            options: [
+              `Bass F (F3)`,
+              `Middle C (C4)`,
+              `Treble G (G4, on Line 2 of the Treble Clef)`,
+              `High C (C5)`
+            ],
+            correctIndex: 2
+          },
+          {
+            id: `m5_q3`,
+            prompt: `In Phrase 3 (“Hap-py birth-day dear...”), the melody jumps from G4 all the way up to G5. What interval is G4 to G5?`,
+            options: [
+              `A step (2nd)`,
+              `A skip (3rd)`,
+              `A fifth (5th)`,
+              `An octave (8 white keys apart)`
+            ],
+            correctIndex: 3
+          },
+          {
+            id: `m5_q4`,
+            prompt: `Look at Phrase 1: G4 – G4 – A4 – G4 – C5 – B4. How do the last three notes (G4 → C5 → B4) move on the staff?`,
+            options: [
+              `Leap up a 4th from G4 to C5, then step down to B4`,
+              `Step down to F4, then leap down to C4`,
+              `Repeat G4 three times without moving`,
+              `Jump straight from Middle C to G5`
+            ],
+            correctIndex: 0
+          },
+          {
+            id: `m5_q5`,
+            prompt: `To give “Happy Birthday to You” a complete, bright ending on the final sustained C5, which chord do you play?`,
+            options: [
+              `D diminished (D–F–A♭)`,
+              `C Major Chord (C–E–G)`,
+              `G Major Chord only (G–B–D)`,
+              `E minor Chord (E–G–B)`
+            ],
+            correctIndex: 1
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       3. APPLICATION & STUDY STATE
+       ========================================================================== */
+    const DEFAULT_STATE = {
+      activeParticipantId: ``,
+      currentScreen: `entry`, // 'entry' | 'workspace'
+      sessions: {}
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let activeModuleTab = `lesson`; // 'lesson' | 'quiz'
+    let showKeyLabels = true;
+    let showSongNoteLabels = true;
+    let liveNotesBuffer = [];
+    let currentChordSet = new Set();
+    let landmarkProgress = new Set();
+    let cChordChallengeDone = false;
+
+    // Timers / Audio loops
+    let metronomeTimer = null;
+    let metronomeBeat = 0;
+    let songTimers = [];
+    let isPlayingSong = false;
+    let songPlayCursor = -1;
+    let guidedModeActive = false;
+    let guidedIndex = 0;
+    let guidedWaitingChord = false;
+    let inspectedOctave = 4;
+
+    function nowIso() {
+      return new Date().toISOString();
+    }
+
+    function formatShortTime(iso) {
+      if (!iso) return `—`;
+      try {
+        const d = new Date(iso);
+        return d.toLocaleTimeString([], { hour: `2-digit`, minute: `2-digit`, second: `2-digit` });
+      } catch (e) {
+        return iso;
+      }
+    }
+
+    function getActiveSession() {
+      if (!appState.activeParticipantId) return null;
+      return appState.sessions[appState.activeParticipantId] || null;
+    }
+
+    async function persistState() {
+      const session = getActiveSession();
+      if (session) {
+        session.lastUpdatedAt = nowIso();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Ignore transient host save error
+        }
+      }
+    }
+
+    async function loadPersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object` && saved.sessions) {
+            appState = saved;
+          }
+        } catch (e) {
+          // Use default fresh state
+        }
+      }
+    }
+
+    function recordPracticeMilestone(milestoneId) {
+      const session = getActiveSession();
+      if (!session) return;
+      if (!Array.isArray(session.practiceEvents)) session.practiceEvents = [];
+      const already = session.practiceEvents.some(function(ev) { return ev.id === milestoneId; });
+      if (!already) {
+        session.practiceEvents.push({ id: milestoneId, timestamp: nowIso() });
+        persistState();
+      }
+    }
+
+    /* ==========================================================================
+       4. ENTRY & SESSION NAVIGATION HANDLERS
+       ========================================================================== */
+    function handleEntrySubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById(`participant-id-input`);
+      const errEl = document.getElementById(`entry-error`);
+      if (!input) return;
+
+      const pid = input.value.trim();
+      if (!pid) {
+        if (errEl) {
+          errEl.textContent = `Please enter a Participant ID (for example, Participant 1) before starting.`;
+          errEl.classList.remove(`hidden`);
+        }
+        input.focus();
+        return;
+      }
+      if (errEl) errEl.classList.add(`hidden`);
+
+      startOrResumeParticipant(pid);
+    }
+
+    function startOrResumeParticipant(pid) {
+      if (!appState.sessions[pid]) {
+        appState.sessions[pid] = {
+          participantId: pid,
+          startedAt: nowIso(),
+          lastUpdatedAt: nowIso(),
+          currentModule: 1,
+          unlockedUpTo: 1,
+          moduleTimestamps: {
+            "1": { lessonOpenedAt: nowIso(), quizOpenedAt: ``, quizSubmittedAt: `` }
+          },
+          practiceEvents: [],
+          quizzes: {}
+        };
+      }
+      appState.activeParticipantId = pid;
+      appState.currentScreen = `workspace`;
+      activeModuleTab = `lesson`;
+      stopAllSequencers();
+      persistState();
+      renderApp();
+    }
+
+    function returnToEntry() {
+      stopAllSequencers();
+      appState.currentScreen = `entry`;
+      persistState();
+      renderApp();
+    }
+
+    function selectModule(moduleId) {
+      const session = getActiveSession();
+      if (!session) return;
+      if (moduleId > session.unlockedUpTo) return;
+
+      stopAllSequencers();
+      session.currentModule = moduleId;
+      if (!session.moduleTimestamps[String(moduleId)]) {
+        session.moduleTimestamps[String(moduleId)] = {
+          lessonOpenedAt: nowIso(),
+          quizOpenedAt: ``,
+          quizSubmittedAt: ``
+        };
+      } else if (!session.moduleTimestamps[String(moduleId)].lessonOpenedAt) {
+        session.moduleTimestamps[String(moduleId)].lessonOpenedAt = nowIso();
+      }
+
+      activeModuleTab = `lesson`;
+      liveNotesBuffer = [];
+      landmarkProgress = new Set();
+      cChordChallengeDone = false;
+      persistState();
+      renderWorkspace();
+    }
+
+    function switchModuleTab(tabName) {
+      const session = getActiveSession();
+      if (!session) return;
+
+      stopAllSequencers();
+      activeModuleTab = tabName === `quiz` ? `quiz` : `lesson`;
+
+      const mKey = String(session.currentModule);
+      if (!session.moduleTimestamps[mKey]) {
+        session.moduleTimestamps[mKey] = { lessonOpenedAt: nowIso(), quizOpenedAt: ``, quizSubmittedAt: `` };
+      }
+      if (activeModuleTab === `quiz` && !session.moduleTimestamps[mKey].quizOpenedAt) {
+        session.moduleTimestamps[mKey].quizOpenedAt = nowIso();
+      }
+      persistState();
+      renderActiveModuleView();
+    }
+
+    function goToNextModule() {
+      const session = getActiveSession();
+      if (!session) return;
+      const nextId = session.currentModule + 1;
+      if (nextId <= MODULES.length && nextId <= session.unlockedUpTo) {
+        selectModule(nextId);
+      } else {
+        toggleStudyDataPanel(true);
+      }
+    }
+
+    /* ==========================================================================
+       5. RENDERING ENTRY & WORKSPACE
+       ========================================================================== */
+    function renderApp() {
+      const entryEl = document.getElementById(`entry-screen`);
+      const workEl = document.getElementById(`workspace-screen`);
+      if (!entryEl || !workEl) return;
+
+      if (appState.currentScreen === `workspace` && getActiveSession()) {
+        entryEl.classList.add(`hidden`);
+        workEl.classList.remove(`hidden`);
+        renderWorkspace();
+      } else {
+        workEl.classList.add(`hidden`);
+        entryEl.classList.remove(`hidden`);
+        renderEntryResumeList();
+      }
+    }
+
+    function renderEntryResumeList() {
+      const box = document.getElementById(`resume-session-box`);
+      const list = document.getElementById(`resume-session-list`);
+      if (!box || !list) return;
+
+      const keys = Object.keys(appState.sessions);
+      if (keys.length === 0) {
+        box.classList.add(`hidden`);
+        list.innerHTML = ``;
+        return;
+      }
+
+      box.classList.remove(`hidden`);
+      list.innerHTML = keys.map(function(pid) {
+        const s = appState.sessions[pid];
+        const doneCount = Object.keys(s.quizzes || {}).length;
+        return `<button type="button" class="btn btn-sm" onclick="startOrResumeParticipant('${escapeAttr(pid)}')">
+          <span>${escapeHtml(pid)}</span>
+          <span class="tag">${doneCount}/5</span>
+        </button>`;
+      }).join(``);
+    }
+
+    function renderWorkspace() {
+      const session = getActiveSession();
+      if (!session) return;
+
+      const pidEl = document.getElementById(`topbar-participant-id`);
+      const progEl = document.getElementById(`topbar-progress-tag`);
+      const scoreEl = document.getElementById(`topbar-score-tag`);
+
+      const quizEntries = Object.values(session.quizzes || {});
+      const completedCount = quizEntries.filter(function(q) { return q && q.submitted; }).length;
+      const totalCorrect = quizEntries.reduce(function(acc, q) { return acc + (q ? q.score : 0); }, 0);
+
+      if (pidEl) pidEl.textContent = session.participantId;
+      if (progEl) progEl.textContent = `${completedCount} / 5 Quizzes Done`;
+      if (scoreEl) scoreEl.textContent = `Score: ${totalCorrect} / 25`;
+
+      renderModuleStepper(session);
+      renderActiveModuleView();
+    }
+
+    function renderModuleStepper(session) {
+      const stepper = document.getElementById(`module-stepper`);
+      if (!stepper) return;
+
+      stepper.innerHTML = MODULES.map(function(mod) {
+        const isCurrent = session.currentModule === mod.id;
+        const isUnlocked = mod.id <= session.unlockedUpTo;
+        const quizRecord = session.quizzes ? session.quizzes[String(mod.id)] : null;
+        const isDone = quizRecord && quizRecord.submitted;
+
+        let badge = `<span class="tag tag-warn">Locked</span>`;
+        if (isDone) {
+          badge = `<span class="tag">${quizRecord.score}/5 Done</span>`;
+        } else if (isCurrent) {
+          badge = `<span class="tag tag-slate">Current</span>`;
+        } else if (isUnlocked) {
+          badge = `<span class="tag tag-slate">Unlocked</span>`;
+        }
+
+        return `
+          <button
+            type="button"
+            class="module-step-btn ${isCurrent ? `active` : ``}"
+            ${isUnlocked ? `` : `disabled`}
+            onclick="selectModule(${mod.id})"
+          >
+            <div class="step-top">
+              <span class="mono-readout">Module 0${mod.id}</span>
+              ${badge}
+            </div>
+            <span class="step-title">${mod.shortTitle}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderActiveModuleView() {
+      const session = getActiveSession();
+      if (!session) return;
+      const mod = MODULES.find(function(m) { return m.id === session.currentModule; }) || MODULES[0];
+
+      const kickerEl = document.getElementById(`module-kicker`);
+      const headingEl = document.getElementById(`module-heading`);
+      const subtitleEl = document.getElementById(`module-subtitle`);
+      const lessonTabBtn = document.getElementById(`tab-lesson-btn`);
+      const quizTabBtn = document.getElementById(`tab-quiz-btn`);
+      const quizTabLabel = document.getElementById(`tab-quiz-label`);
+      const lessonView = document.getElementById(`lesson-view`);
+      const quizView = document.getElementById(`quiz-view`);
+
+      if (kickerEl) kickerEl.textContent = `Module ${mod.id} of ${MODULES.length}`;
+      if (headingEl) headingEl.innerHTML = mod.title;
+      if (subtitleEl) subtitleEl.textContent = mod.subtitle;
+
+      const existingQuiz = session.quizzes ? session.quizzes[String(mod.id)] : null;
+      if (quizTabLabel) {
+        quizTabLabel.textContent = existingQuiz && existingQuiz.submitted
+          ? `Quiz (${existingQuiz.score}/5 Recorded)`
+          : `Quiz (5 Questions)`;
+      }
+
+      const isQuiz = activeModuleTab === `quiz`;
+      if (lessonTabBtn) lessonTabBtn.setAttribute(`aria-selected`, isQuiz ? `false` : `true`);
+      if (quizTabBtn) quizTabBtn.setAttribute(`aria-selected`, isQuiz ? `true` : `false`);
+
+      if (lessonView && quizView) {
+        if (isQuiz) {
+          /* STRICT REQUIREMENT: hide lesson content, visuals, and piano during quiz */
+          lessonView.classList.add(`hidden`);
+          quizView.classList.remove(`hidden`);
+          renderQuizView(mod, session);
+        } else {
+          quizView.classList.add(`hidden`);
+          lessonView.classList.remove(`hidden`);
+          renderLessonView(mod);
+        }
+      }
+    }
+
+    function renderLessonView(mod) {
+      const host = document.getElementById(`lesson-content-host`);
+      const goalPill = document.getElementById(`practice-goal-pill`);
+      if (host) {
+        host.innerHTML = mod.buildLessonHtml();
+      }
+      if (goalPill) {
+        goalPill.textContent = mod.practiceGoalText;
+        goalPill.className = `tag`;
+      }
+
+      buildPianoKeyboard(mod);
+      renderLiveStaff();
+
+      if (mod.id === 5) {
+        renderHappyBirthdayScore();
+      }
+    }
+
+    /* ==========================================================================
+       6. INTERACTIVE PIANO & LIVE GRAND STAFF SVG
+       ========================================================================== */
+    function buildPianoKeyboard(mod) {
+      const container = document.getElementById(`piano-keyboard`);
+      if (!container) return;
+
+      const whiteKeys = PIANO_KEYS.filter(function(k) { return !k.isBlack; });
+      const whiteWidth = 48;
+      const blackWidth = 30;
+      const totalWidth = whiteKeys.length * whiteWidth;
+      container.style.width = `${totalWidth}px`;
+
+      const targetSet = new Set((mod && mod.targetKeys) || []);
+      const fingerHints = (mod && mod.fingerHints) || {};
+
+      // Map white key index for positioning black keys accurately
+      let html = ``;
+      let whiteIndex = 0;
+      const whitePosMap = {};
+
+      PIANO_KEYS.forEach(function(key) {
+        if (!key.isBlack) {
+          const leftPx = whiteIndex * whiteWidth;
+          whitePosMap[key.id] = leftPx;
+          const isTarget = targetSet.has(key.id);
+          const hint = fingerHints[key.id];
+          const landmarkDot = key.landmark ? `<span class="key-landmark-dot" title="${key.landmark}"></span>` : ``;
+          const labelHtml = showKeyLabels ? `<span>${key.id}</span>` : ``;
+          const hintHtml = hint ? `<span class="key-finger-badge">${hint}</span>` : ``;
+
+          html += `
+            <button
+              type="button"
+              class="piano-key-white ${isTarget ? `is-target` : ``}"
+              data-note="${key.id}"
+              style="left: ${leftPx}px; width: ${whiteWidth}px;"
+              aria-label="Piano key ${key.id}${key.landmark ? `, ${key.landmark}` : ``}"
+              onpointerdown="pressPianoKey('${key.id}')"
+              onpointerup="releasePianoKey('${key.id}')"
+              onpointerleave="releasePianoKey('${key.id}')"
+            >
+              ${hintHtml}
+              ${landmarkDot}
+              ${labelHtml}
+            </button>
+          `;
+          whiteIndex++;
+        }
+      });
+
+      // Render black keys on top
+      let lastWhiteLeft = 0;
+      PIANO_KEYS.forEach(function(key) {
+        if (!key.isBlack) {
+          lastWhiteLeft = whitePosMap[key.id];
+        } else {
+          const leftPx = lastWhiteLeft + whiteWidth - blackWidth / 2;
+          const isTarget = targetSet.has(key.id);
+          const labelHtml = showKeyLabels ? `<span>${key.name}♯</span>` : ``;
+          html += `
+            <button
+              type="button"
+              class="piano-key-black ${isTarget ? `is-target` : ``}"
+              data-note="${key.id}"
+              style="left: ${leftPx}px; width: ${blackWidth}px;"
+              aria-label="Piano key ${key.id}"
+              onpointerdown="pressPianoKey('${key.id}')"
+              onpointerup="releasePianoKey('${key.id}')"
+              onpointerleave="releasePianoKey('${key.id}')"
+            >
+              ${labelHtml}
+            </button>
+          `;
+        }
+      });
+
+      container.innerHTML = html;
+    }
+
+    function pressPianoKey(noteId, skipAudio) {
+      const keyBtn = document.querySelector(`.piano-keyboard [data-note="${noteId}"]`);
+      if (keyBtn) keyBtn.classList.add(`is-active`);
+
+      if (!skipAudio) {
+        playTone(noteId, 1.0);
+      }
+
+      currentChordSet.add(noteId);
+
+      // Update live note readout & staff buffer
+      const keyObj = PIANO_KEYS.find(function(k) { return k.id === noteId; });
+      const readoutEl = document.getElementById(`live-note-readout`);
+      if (readoutEl && keyObj) {
+        const landmarkText = keyObj.landmark ? ` · Landmark: ${keyObj.landmark}` : ``;
+        readoutEl.textContent = `Playing ${keyObj.id} (MIDI ${keyObj.midi}, ${keyObj.clef === `treble` ? `Treble` : `Bass`} Clef${landmarkText})`;
+      }
+
+      liveNotesBuffer.push({
+        id: noteId,
+        at: Date.now()
+      });
+      if (liveNotesBuffer.length > 8) {
+        liveNotesBuffer = liveNotesBuffer.slice(-8);
+      }
+
+      checkModulePracticeMilestones(noteId);
+      renderLiveStaff();
+    }
+
+    function releasePianoKey(noteId) {
+      const keyBtn = document.querySelector(`.piano-keyboard [data-note="${noteId}"]`);
+      if (keyBtn) keyBtn.classList.remove(`is-active`);
+      currentChordSet.delete(noteId);
+    }
+
+    function toggleKeyLabels() {
+      showKeyLabels = !showKeyLabels;
+      const btn = document.getElementById(`toggle-labels-btn`);
+      if (btn) btn.textContent = showKeyLabels ? `Key Labels: On` : `Key Labels: Off`;
+      const session = getActiveSession();
+      const mod = session ? MODULES.find(function(m) { return m.id === session.currentModule; }) : MODULES[0];
+      buildPianoKeyboard(mod);
+    }
+
+    function clearLiveNotes() {
+      liveNotesBuffer = [];
+      const readoutEl = document.getElementById(`live-note-readout`);
+      if (readoutEl) readoutEl.textContent = `Staff cleared — press any piano key below.`;
+      renderLiveStaff();
+    }
+
+    function checkModulePracticeMilestones(noteId) {
+      const session = getActiveSession();
+      if (!session) return;
+      const goalPill = document.getElementById(`practice-goal-pill`);
+
+      if (session.currentModule === 2 && (noteId === `F3` || noteId === `C4` || noteId === `G4`)) {
+        landmarkProgress.add(noteId);
+        if (landmarkProgress.size === 3) {
+          recordPracticeMilestone(`found_all_3_landmarks`);
+          if (goalPill) {
+            goalPill.textContent = `All 3 Landmarks found! (F3, C4, G4)`;
+            goalPill.className = `tag`;
+          }
+        } else if (goalPill) {
+          goalPill.textContent = `Landmarks found: ${landmarkProgress.size} / 3`;
+        }
+      }
+
+      if (session.currentModule === 4) {
+        const recent = liveNotesBuffer.slice(-3).map(function(n) { return n.id; });
+        const hasC = currentChordSet.has(`C4`) || recent.indexOf(`C4`) !== -1;
+        const hasE = currentChordSet.has(`E4`) || recent.indexOf(`E4`) !== -1;
+        const hasG = currentChordSet.has(`G4`) || recent.indexOf(`G4`) !== -1;
+        if (hasC && hasE && hasG && !cChordChallengeDone) {
+          cChordChallengeDone = true;
+          recordPracticeMilestone(`played_c_major_chord`);
+          if (goalPill) {
+            goalPill.textContent = `C Major Chord (C4–E4–G4) played!`;
+            goalPill.className = `tag`;
+          }
+        }
+      }
+
+      if (session.currentModule === 5 && guidedModeActive) {
+        handleGuidedNoteInput(noteId);
+      }
+    }
+
+    /* Live Grand Staff SVG Renderer */
+    function stepToStaffY(step) {
+      // Treble: E4 is step 9 -> line 1 at y = 92; each step up is -6px.
+      // Bass: A3 is step 5 -> line 5 at y = 148; each step down from A3 is +6px.
+      if (step >= 7) {
+        // C4 (step 7) -> 92 + 12 = 104
+        return 92 - (step - 9) * 6;
+      } else {
+        // B3 (step 6) -> 148 - 6 = 142; A3 (step 5) -> 148
+        return 148 + (5 - step) * 6;
+      }
+    }
+
+    function renderLiveStaff(chordOverride) {
+      const host = document.getElementById(`live-staff-container`);
+      if (!host) return;
+
+      const width = 760;
+      const height = 212;
+      const trebleLines = [44, 56, 68, 80, 92]; // F5, D5, B4, G4, E4
+      const bassLines = [148, 160, 172, 184, 196]; // A3, F3, D3, B2, G2
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Live Grand Staff Musical Notation">`;
+
+      // Grand staff brace & left bar
+      svg += `<line x1="36" y1="44" x2="36" y2="196" stroke="var(--staff-ink)" stroke-width="2.5"/>`;
+      svg += `<path d="M 30 44 C 18 76, 30 112, 16 120 C 30 128, 18 164, 30 196" fill="none" stroke="var(--staff-ink)" stroke-width="2.2" stroke-linecap="round"/>`;
+
+      // Staff lines
+      trebleLines.forEach(function(y) {
+        svg += `<line x1="36" y1="${y}" x2="${width - 20}" y2="${y}" stroke="var(--staff-line)" stroke-width="1.2"/>`;
+      });
+      bassLines.forEach(function(y) {
+        svg += `<line x1="36" y1="${y}" x2="${width - 20}" y2="${y}" stroke="var(--staff-line)" stroke-width="1.2"/>`;
+      });
+
+      // Treble Clef (G Clef) vector path wrapping line 2 (y=80, G4)
+      svg += `
+        <g transform="translate(46, 34)">
+          <path d="M 16 68 C 8 68, 4 60, 8 52 C 12 44, 24 44, 25 54 C 26 63, 18 69, 10 66 C 2 62, 1 48, 11 36 C 20 25, 22 14, 18 5 C 15 -2, 11 4, 12 16 L 14 76 C 14 84, 8 88, 4 84 C 1 81, 4 76, 8 78" fill="none" stroke="var(--staff-ink)" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="15.5" cy="46" r="2.2" fill="var(--note-landmark)"/>
+        </g>
+      `;
+
+      // Bass Clef (F Clef) vector path wrapping line 4 (y=160, F3)
+      svg += `
+        <g transform="translate(48, 144)">
+          <path d="M 6 16 C 6 8, 18 6, 22 16 C 26 26, 16 38, 4 44" fill="none" stroke="var(--staff-ink)" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="7" cy="16" r="3" fill="var(--staff-ink)"/>
+          <circle cx="29" cy="12" r="2.1" fill="var(--note-landmark)"/>
+          <circle cx="29" cy="21" r="2.1" fill="var(--note-landmark)"/>
+        </g>
+      `;
+
+      // Reference landmark guides
+      svg += `<text x="92" y="84" font-family="var(--font-mono)" font-size="10" fill="var(--note-landmark)">G4</text>`;
+      svg += `<text x="92" y="164" font-family="var(--font-mono)" font-size="10" fill="var(--note-landmark)">F3</text>`;
+      svg += `<text x="92" y="124" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">Middle C4</text>`;
+
+      if (chordOverride && chordOverride.length > 0) {
+        // Draw stacked chord notes at x = 260
+        const x = 280;
+        chordOverride.forEach(function(nId) {
+          const k = PIANO_KEYS.find(function(item) { return item.id === nId; });
+          if (!k) return;
+          const y = stepToStaffY(k.step);
+          svg += drawStaffNote(x, y, k, true);
+        });
+        svg += `<text x="${x + 28}" y="72" font-family="var(--font-headline)" font-weight="600" font-size="14" fill="var(--note-active)">C Major Chord (C4 + E4 + G4)</text>`;
+      } else if (liveNotesBuffer.length === 0) {
+        svg += `<text x="220" y="125" font-family="var(--font-body)" font-size="14" fill="var(--on-surface-variant)">Play keys on the piano below to see their exact position on the Grand Staff.</text>`;
+      } else {
+        const startX = 185;
+        const gapX = 68;
+        liveNotesBuffer.forEach(function(item, idx) {
+          const k = PIANO_KEYS.find(function(p) { return p.id === item.id; });
+          if (!k) return;
+          const x = startX + idx * gapX;
+          const y = stepToStaffY(k.step);
+          const isLatest = idx === liveNotesBuffer.length - 1;
+          svg += drawStaffNote(x, y, k, isLatest);
+        });
+      }
+
+      svg += `</svg>`;
+      host.innerHTML = svg;
+    }
+
+    function drawStaffNote(x, y, keyObj, highlight) {
+      let out = ``;
+      const color = keyObj.landmark ? `var(--note-landmark)` : (highlight ? `var(--note-active)` : `var(--staff-ink)`);
+
+      // Ledger lines if needed: C4 (step 7, y=104), A5 (step 19, y=32), E3..C3 (steps 2..0: C3=166, D3=160? wait C3 is step 0 -> 148 + 30 = 178? Let's check!)
+      // Bass lines: 148 (A3, step 5), 160 (F3, step 3), 172 (D3, step 1), 184 (B2, step -1), 196 (G2, step -3)
+      // Wait! Let's check step 0 (C3): 148 + (5 - 0)*6 = 178 -> that's space 2 (between 172 D3 and 184 B2)! So C3 is space 2 inside the bass staff, NO ledger line needed!
+      // Ledger lines are only needed for C4 (step 7, y=104 on Treble) and A5 (step 19, y=32 on Treble)!
+      if (keyObj.step === 7) {
+        out += `<line x1="${x - 15}" y1="${y}" x2="${x + 15}" y2="${y}" stroke="var(--staff-ink)" stroke-width="1.5"/>`;
+      }
+      if (keyObj.step >= 19) {
+        out += `<line x1="${x - 15}" y1="32" x2="${x + 15}" y2="32" stroke="var(--staff-ink)" stroke-width="1.5"/>`;
+      }
+
+      if (keyObj.accidental === `#`) {
+        out += `<text x="${x - 20}" y="${y + 5}" font-family="var(--font-body)" font-size="16" font-weight="700" fill="${color}">♯</text>`;
+      }
+
+      // Notehead
+      out += `<ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.5" transform="rotate(-18 ${x} ${y})" fill="${color}"/>`;
+
+      // Stem (down on left if >= B4 (step 13) in treble or >= D3 (step 1) in bass)
+      const stemDown = (keyObj.step >= 13) || (keyObj.step < 7 && keyObj.step >= 1);
+      if (stemDown) {
+        out += `<line x1="${x - 6.5}" y1="${y + 1}" x2="${x - 6.5}" y2="${y + 32}" stroke="${color}" stroke-width="1.8"/>`;
+      } else {
+        out += `<line x1="${x + 6.5}" y1="${y - 1}" x2="${x + 6.5}" y2="${y - 32}" stroke="${color}" stroke-width="1.8"/>`;
+      }
+
+      // Label under/above note
+      const labelY = keyObj.step >= 7 ? 124 : 208;
+      out += `<text x="${x}" y="${labelY}" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="500" fill="${color}">${keyObj.id}</text>`;
+      return out;
+    }
+
+    /* ==========================================================================
+       7. MODULE VISUAL DIAGRAMS (88-KEY, OCTAVES, GRAND STAFF, RHYTHM, CHORDS)
+       ========================================================================== */
+    function build88KeyDiagramSvg() {
+      // 52 white keys from A0 to C8
+      const whiteNames = [`A`, `B`, `C`, `D`, `E`, `F`, `G`];
+      const w = 16;
+      const totalW = 52 * w + 24;
+      let svg = `<svg viewBox="0 0 ${totalW} 135" width="${totalW}" height="135" role="img" aria-label="Full 88-Key Piano Layout from A0 to C8">`;
+
+      // Octave brackets (clickable)
+      const octaves = [
+        { num: 0, label: `Oct 0`, startIdx: 0, count: 2 },
+        { num: 1, label: `Oct 1`, startIdx: 2, count: 7 },
+        { num: 2, label: `Oct 2`, startIdx: 9, count: 7 },
+        { num: 3, label: `Oct 3`, startIdx: 16, count: 7 },
+        { num: 4, label: `Oct 4 (Mid C)`, startIdx: 23, count: 7 },
+        { num: 5, label: `Oct 5`, startIdx: 30, count: 7 },
+        { num: 6, label: `Oct 6`, startIdx: 37, count: 7 },
+        { num: 7, label: `Oct 7`, startIdx: 44, count: 7 },
+        { num: 8, label: `C8`, startIdx: 51, count: 1 }
+      ];
+
+      // Practice range highlight (C3 to A5 = white index 16 to 35)
+      svg += `<rect x="${12 + 16 * w}" y="22" width="${20 * w}" height="82" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5" rx="3"/>`;
+      svg += `<text x="${12 + 26 * w}" y="15" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--primary)">Practice Piano Range (C3–A5)</text>`;
+
+      // White keys
+      for (let i = 0; i < 52; i++) {
+        const x = 12 + i * w;
+        const letter = whiteNames[i % 7];
+        const isMiddleC = i === 23; // C4 is white key #24 (0-indexed 23)
+        const fill = isMiddleC ? `var(--note-landmark)` : `var(--piano-white)`;
+        svg += `<rect x="${x}" y="28" width="${w}" height="68" fill="${fill}" stroke="var(--outline)" stroke-width="0.9"/>`;
+        if (letter === `C`) {
+          const octNum = Math.floor((i + 5) / 7);
+          svg += `<text x="${x + w / 2}" y="91" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="${isMiddleC ? `var(--on-primary)` : `var(--on-surface)`}">C${octNum}</text>`;
+        }
+      }
+
+      // Black keys (A0# at 0, then C# D# F# G# A# pattern)
+      for (let i = 0; i < 51; i++) {
+        const letter = whiteNames[i % 7];
+        if (letter === `A` || letter === `C` || letter === `D` || letter === `F` || letter === `G`) {
+          const x = 12 + i * w + w * 0.65;
+          svg += `<rect x="${x}" y="28" width="${w * 0.68}" height="42" fill="var(--piano-black)" rx="1"/>`;
+        }
+      }
+
+      // Bottom interactive octave buttons
+      octaves.forEach(function(oct) {
+        const bx = 12 + oct.startIdx * w;
+        const bw = oct.count * w;
+        const isSelected = inspectedOctave === oct.num;
+        svg += `
+          <g style="cursor: pointer;" onclick="inspectOctave(${oct.num})">
+            <rect x="${bx + 1}" y="106" width="${Math.max(bw - 2, 14)}" height="22" rx="3" fill="${isSelected ? `var(--primary)` : `var(--surface-container)`}" stroke="var(--outline-variant)"/>
+            <text x="${bx + bw / 2}" y="121" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="${isSelected ? `var(--on-primary)` : `var(--on-surface)`}">${oct.label}</text>
+          </g>
+        `;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function inspectOctave(octNum) {
+      inspectedOctave = octNum;
+      const descriptions = {
+        0: `Octave 0 (A0–B0): The very lowest two white keys (plus A♯0) on an 88-key piano—deepest bass notes.`,
+        1: `Octave 1 (C1–B1): Deep bass register used for rich left-hand octaves.`,
+        2: `Octave 2 (C2–B2): Lower Bass Clef range (G2 sits on the bottom line of the Bass Clef).`,
+        3: `Octave 3 (C3–B3): Core Bass Clef octave—home to the Bass F3 landmark and left-hand C Major chords.`,
+        4: `Octave 4 (C4–B4): Starts at Middle C (C4, key #40)! Bridges Bass and Treble clefs and holds Treble G4.`,
+        5: `Octave 5 (C5–B5): Upper Treble Clef octave—used in the climax of “Happy Birthday to You” (C5–G5).`,
+        6: `Octave 6 (C6–B6): High bright treble notes written on ledger lines above the Treble Clef.`,
+        7: `Octave 7 (C7–B7): Sparkling upper register near the right edge of the piano.`,
+        8: `C8: Key #88—the highest note on a standard 88-key piano.`
+      };
+      const tag = document.getElementById(`octave-inspector-tag`);
+      const desc = document.getElementById(`octave-inspector-desc`);
+      if (tag) tag.textContent = `Inspecting Octave ${octNum}`;
+      if (desc) desc.textContent = descriptions[octNum] || ``;
+      const host = document.getElementById(`lesson-content-host`);
+      if (host) {
+        const scroll = host.querySelector(`.diagram-scroll`);
+        if (scroll) scroll.innerHTML = build88KeyDiagramSvg();
+      }
+    }
+
+    function buildOctaveStepsDiagramSvg() {
+      const notes = [`C`, `D`, `E`, `F`, `G`, `A`, `B`, `C`];
+      const w = 48;
+      let svg = `<svg viewBox="0 0 420 155" width="420" height="155" role="img" aria-label="One Octave Diagram showing Whole Steps, Half Steps, and Accidentals">`;
+
+      notes.forEach(function(n, idx) {
+        const x = 18 + idx * w;
+        const fill = (n === `E` || n === `F` || n === `B`) ? `var(--surface-container)` : `var(--piano-white)`;
+        svg += `<rect x="${x}" y="30" width="${w}" height="95" fill="${fill}" stroke="var(--outline)" rx="0 0 4 4"/>`;
+        svg += `<text x="${x + w / 2}" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="500" fill="var(--on-surface)">${n}</text>`;
+      });
+
+      const blacks = [
+        { idx: 0, label: `C♯/D♭` },
+        { idx: 1, label: `D♯/E♭` },
+        { idx: 3, label: `F♯/G♭` },
+        { idx: 4, label: `G♯/A♭` },
+        { idx: 5, label: `A♯/B♭` }
+      ];
+      blacks.forEach(function(b) {
+        const x = 18 + b.idx * w + 32;
+        svg += `<rect x="${x}" y="30" width="32" height="56" fill="var(--piano-black)" rx="0 0 3 3"/>`;
+        svg += `<text x="${x + 16}" y="76" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" fill="var(--on-primary)">${b.label}</text>`;
+      });
+
+      // Step annotations
+      svg += `<text x="66" y="20" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--primary)">Whole (W)</text>`;
+      svg += `<text x="162" y="20" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--secondary)">Half (E–F)</text>`;
+      svg += `<text x="354" y="20" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--secondary)">Half (B–C)</text>`;
+      svg += `<text x="210" y="144" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">No black key between E–F and B–C = natural half step (1 semitone)</text>`;
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function buildFingeringDiagramSvg() {
+      let svg = `<svg viewBox="0 0 420 130" width="420" height="130" role="img" aria-label="Piano Finger Numbering Diagram 1 to 5">`;
+      const lh = [
+        { x: 40,  y: 45, n: `5`, name: `Pinky` },
+        { x: 72,  y: 28, n: `4`, name: `Ring` },
+        { x: 104, y: 20, n: `3`, name: `Middle` },
+        { x: 136, y: 28, n: `2`, name: `Index` },
+        { x: 168, y: 58, n: `1`, name: `Thumb` }
+      ];
+      const rh = [
+        { x: 252, y: 58, n: `1`, name: `Thumb` },
+        { x: 284, y: 28, n: `2`, name: `Index` },
+        { x: 316, y: 20, n: `3`, name: `Middle` },
+        { x: 348, y: 28, n: `4`, name: `Ring` },
+        { x: 380, y: 45, n: `5`, name: `Pinky` }
+      ];
+
+      svg += `<text x="104" y="116" text-anchor="middle" font-family="var(--font-headline)" font-size="13" font-weight="600" fill="var(--on-surface)">Left Hand (Bass)</text>`;
+      svg += `<text x="316" y="116" text-anchor="middle" font-family="var(--font-headline)" font-size="13" font-weight="600" fill="var(--on-surface)">Right Hand (Treble)</text>`;
+
+      lh.concat(rh).forEach(function(f) {
+        const isThumb = f.n === `1`;
+        svg += `<line x1="${f.x}" y1="${f.y}" x2="${f.x}" y2="92" stroke="var(--outline)" stroke-width="10" stroke-linecap="round"/>`;
+        svg += `<circle cx="${f.x}" cy="${f.y}" r="13" fill="${isThumb ? `var(--primary)` : `var(--surface-container)`}" stroke="${isThumb ? `var(--primary)` : `var(--outline)`}"/>`;
+        svg += `<text x="${f.x}" y="${f.y + 4}" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="600" fill="${isThumb ? `var(--on-primary)` : `var(--on-surface)`}">${f.n}</text>`;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function buildGrandStaffExplainSvg() {
+      const trebleLines = [36, 48, 60, 72, 84];
+      const bassLines = [138, 150, 162, 174, 186];
+      let svg = `<svg viewBox="0 0 740 215" width="740" height="215" role="img" aria-label="Annotated Grand Staff showing Treble G4, Middle C4, and Bass F3 landmarks">`;
+
+      svg += `<line x1="40" y1="36" x2="40" y2="186" stroke="var(--staff-ink)" stroke-width="2.5"/>`;
+      svg += `<path d="M 33 36 C 21 68, 33 102, 18 111 C 33 120, 21 154, 33 186" fill="none" stroke="var(--staff-ink)" stroke-width="2.2" stroke-linecap="round"/>`;
+
+      trebleLines.forEach(function(y, idx) {
+        svg += `<line x1="40" y1="${y}" x2="700" y2="${y}" stroke="var(--staff-line)" stroke-width="1.2"/>`;
+        const names = [`F5 (Line 5)`, `D5 (Line 4)`, `B4 (Line 3)`, `G4 (Line 2)`, `E4 (Line 1)`];
+        svg += `<text x="708" y="${y + 4}" font-family="var(--font-mono)" font-size="9.5" fill="var(--on-surface-variant)">${names[idx]}</text>`;
+      });
+      bassLines.forEach(function(y, idx) {
+        svg += `<line x1="40" y1="${y}" x2="700" y2="${y}" stroke="var(--staff-line)" stroke-width="1.2"/>`;
+        const names = [`A3 (Line 5)`, `F3 (Line 4)`, `D3 (Line 3)`, `B2 (Line 2)`, `G2 (Line 1)`];
+        svg += `<text x="708" y="${y + 4}" font-family="var(--font-mono)" font-size="9.5" fill="var(--on-surface-variant)">${names[idx]}</text>`;
+      });
+
+      // Clefs
+      svg += `<g transform="translate(52, 26)"><path d="M 16 68 C 8 68, 4 60, 8 52 C 12 44, 24 44, 25 54 C 26 63, 18 69, 10 66 C 2 62, 1 48, 11 36 C 20 25, 22 14, 18 5 C 15 -2, 11 4, 12 16 L 14 76 C 14 84, 8 88, 4 84 C 1 81, 4 76, 8 78" fill="none" stroke="var(--staff-ink)" stroke-width="2.2" stroke-linecap="round"/></g>`;
+      svg += `<g transform="translate(54, 134)"><path d="M 6 16 C 6 8, 18 6, 22 16 C 26 26, 16 38, 4 44" fill="none" stroke="var(--staff-ink)" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="16" r="3" fill="var(--staff-ink)"/><circle cx="29" cy="12" r="2.2" fill="var(--note-landmark)"/><circle cx="29" cy="21" r="2.2" fill="var(--note-landmark)"/></g>`;
+
+      // Bass F3 Landmark (x=175, y=150)
+      svg += `<ellipse cx="175" cy="150" rx="8" ry="5.5" transform="rotate(-18 175 150)" fill="var(--note-landmark)"/>`;
+      svg += `<text x="175" y="204" text-anchor="middle" font-family="var(--font-headline)" font-size="11.5" font-weight="600" fill="var(--note-landmark)">Bass F3 Landmark (LH)</text>`;
+
+      // Middle C4 below Treble (x=330, y=96) AND above Bass (x=420, y=126) connected by dashed arc
+      svg += `<line x1="314" y1="96" x2="346" y2="96" stroke="var(--staff-ink)" stroke-width="1.6"/>`;
+      svg += `<ellipse cx="330" cy="96" rx="8" ry="5.5" transform="rotate(-18 330 96)" fill="var(--note-landmark)"/>`;
+      svg += `<line x1="404" y1="126" x2="436" y2="126" stroke="var(--staff-ink)" stroke-width="1.6"/>`;
+      svg += `<ellipse cx="420" cy="126" rx="8" ry="5.5" transform="rotate(-18 420 126)" fill="var(--note-landmark)"/>`;
+      svg += `<path d="M 340 99 Q 375 112, 410 123" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      svg += `<text x="375" y="116" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--primary)">Same Key: Middle C4</text>`;
+
+      // Treble G4 Landmark (x=565, y=72)
+      svg += `<ellipse cx="565" cy="72" rx="8" ry="5.5" transform="rotate(-18 565 72)" fill="var(--note-landmark)"/>`;
+      svg += `<text x="565" y="22" text-anchor="middle" font-family="var(--font-headline)" font-size="11.5" font-weight="600" fill="var(--note-landmark)">Treble G4 Landmark (RH, Line 2)</text>`;
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function buildIntervalsDiagramSvg() {
+      const lines = [28, 40, 52, 64, 76];
+      let svg = `<svg viewBox="0 0 430 135" width="430" height="135" role="img" aria-label="Intervals on the Treble Staff: 2nd, 3rd, 4th, 5th">`;
+      lines.forEach(function(y) {
+        svg += `<line x1="18" y1="${y}" x2="412" y2="${y}" stroke="var(--staff-line)" stroke-width="1.1"/>`;
+      });
+
+      const pairs = [
+        { x: 55,  y1: 88, y2: 82, title: `Step (2nd)`, sub: `C4 → D4` },
+        { x: 150, y1: 88, y2: 76, title: `Skip (3rd)`, sub: `C4 → E4` },
+        { x: 245, y1: 88, y2: 70, title: `Leap (4th)`, sub: `C4 → F4` },
+        { x: 340, y1: 88, y2: 64, title: `Leap (5th)`, sub: `C4 → G4` }
+      ];
+
+      pairs.forEach(function(p) {
+        // Ledger lines for C4
+        svg += `<line x1="${p.x - 13}" y1="88" x2="${p.x + 13}" y2="88" stroke="var(--staff-ink)" stroke-width="1.3"/>`;
+        svg += `<ellipse cx="${p.x}" cy="${p.y1}" rx="6.5" ry="4.5" transform="rotate(-18 ${p.x} ${p.y1})" fill="var(--on-surface-variant)"/>`;
+        svg += `<line x1="${p.x + 21}" y1="88" x2="${p.x + 47}" y2="88" stroke="none"/>`;
+        svg += `<ellipse cx="${p.x + 34}" cy="${p.y2}" rx="6.5" ry="4.5" transform="rotate(-18 ${p.x + 34} ${p.y2})" fill="var(--primary)"/>`;
+        svg += `<text x="${p.x + 17}" y="110" text-anchor="middle" font-family="var(--font-headline)" font-size="11.5" font-weight="600" fill="var(--on-surface)">${p.title}</text>`;
+        svg += `<text x="${p.x + 17}" y="125" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--secondary)">${p.sub}</text>`;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function buildNoteValuesDiagramSvg() {
+      let svg = `<svg viewBox="0 0 460 135" width="460" height="135" role="img" aria-label="Note Values and Time Signature Reference">`;
+
+      // Whole note (4 beats)
+      svg += `<ellipse cx="42" cy="48" rx="9" ry="6" fill="none" stroke="var(--staff-ink)" stroke-width="2.2"/>`;
+      svg += `<text x="42" y="88" text-anchor="middle" font-family="var(--font-headline)" font-size="11" font-weight="600" fill="var(--on-surface)">Whole</text>`;
+      svg += `<text x="42" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--secondary)">4 beats</text>`;
+
+      // Dotted half note (3 beats)
+      svg += `<ellipse cx="114" cy="54" rx="7.5" ry="5.5" transform="rotate(-18 114 54)" fill="none" stroke="var(--staff-ink)" stroke-width="2"/>`;
+      svg += `<line x1="121" y1="53" x2="121" y2="20" stroke="var(--staff-ink)" stroke-width="1.8"/>`;
+      svg += `<circle cx="128" cy="54" r="2.5" fill="var(--primary)"/>`;
+      svg += `<text x="118" y="88" text-anchor="middle" font-family="var(--font-headline)" font-size="11" font-weight="600" fill="var(--on-surface)">Dotted Half</text>`;
+      svg += `<text x="118" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--primary)">3 beats</text>`;
+
+      // Half note (2 beats)
+      svg += `<ellipse cx="192" cy="54" rx="7.5" ry="5.5" transform="rotate(-18 192 54)" fill="none" stroke="var(--staff-ink)" stroke-width="2"/>`;
+      svg += `<line x1="199" y1="53" x2="199" y2="20" stroke="var(--staff-ink)" stroke-width="1.8"/>`;
+      svg += `<text x="195" y="88" text-anchor="middle" font-family="var(--font-headline)" font-size="11" font-weight="600" fill="var(--on-surface)">Half</text>`;
+      svg += `<text x="195" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--secondary)">2 beats</text>`;
+
+      // Quarter note (1 beat)
+      svg += `<ellipse cx="262" cy="54" rx="7.5" ry="5.5" transform="rotate(-18 262 54)" fill="var(--staff-ink)"/>`;
+      svg += `<line x1="269" y1="53" x2="269" y2="20" stroke="var(--staff-ink)" stroke-width="1.8"/>`;
+      svg += `<text x="264" y="88" text-anchor="middle" font-family="var(--font-headline)" font-size="11" font-weight="600" fill="var(--on-surface)">Quarter</text>`;
+      svg += `<text x="264" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--secondary)">1 beat</text>`;
+
+      // Beamed eighth notes (1/2 + 1/2 = 1 beat)
+      svg += `<ellipse cx="326" cy="54" rx="7" ry="5" transform="rotate(-18 326 54)" fill="var(--staff-ink)"/>`;
+      svg += `<ellipse cx="352" cy="54" rx="7" ry="5" transform="rotate(-18 352 54)" fill="var(--staff-ink)"/>`;
+      svg += `<line x1="332.5" y1="53" x2="332.5" y2="22" stroke="var(--staff-ink)" stroke-width="1.8"/>`;
+      svg += `<line x1="358.5" y1="53" x2="358.5" y2="22" stroke="var(--staff-ink)" stroke-width="1.8"/>`;
+      svg += `<line x1="332.5" y1="22" x2="358.5" y2="22" stroke="var(--staff-ink)" stroke-width="4"/>`;
+      svg += `<text x="342" y="88" text-anchor="middle" font-family="var(--font-headline)" font-size="11" font-weight="600" fill="var(--on-surface)">Eighth Pair</text>`;
+      svg += `<text x="342" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--secondary)">½ + ½ beat</text>`;
+
+      // 3/4 Meter box
+      svg += `<rect x="394" y="20" width="54" height="52" rx="4" fill="var(--primary-container)" stroke="var(--primary)"/>`;
+      svg += `<text x="421" y="42" text-anchor="middle" font-family="var(--font-headline)" font-size="20" font-weight="600" fill="var(--primary)">3</text>`;
+      svg += `<text x="421" y="63" text-anchor="middle" font-family="var(--font-headline)" font-size="20" font-weight="600" fill="var(--primary)">4</text>`;
+      svg += `<text x="421" y="88" text-anchor="middle" font-family="var(--font-headline)" font-size="11" font-weight="600" fill="var(--on-surface)">3/4 Meter</text>`;
+      svg += `<text x="421" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--primary)">3 beats/bar</text>`;
+
+      svg += `<text x="230" y="126" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">Rests mark silent beats of equal length (quarter rest = 1 beat silence, half rest = 2 beats).</text>`;
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function buildCMajorScaleSvg() {
+      const lines = [26, 38, 50, 62, 74];
+      const scale = [
+        { name: `C4`, y: 86, f: `1`, stepLabel: `` },
+        { name: `D4`, y: 80, f: `2`, stepLabel: `W` },
+        { name: `E4`, y: 74, f: `3`, stepLabel: `W` },
+        { name: `F4`, y: 68, f: `1`, stepLabel: `H` },
+        { name: `G4`, y: 62, f: `2`, stepLabel: `W` },
+        { name: `A4`, y: 56, f: `3`, stepLabel: `W` },
+        { name: `B4`, y: 50, f: `4`, stepLabel: `W` },
+        { name: `C5`, y: 44, f: `5`, stepLabel: `H` }
+      ];
+      let svg = `<svg viewBox="0 0 430 132" width="430" height="132" role="img" aria-label="C Major Scale with W-W-H-W-W-W-H pattern and Right Hand fingering">`;
+      lines.forEach(function(y) {
+        svg += `<line x1="16" y1="${y}" x2="414" y2="${y}" stroke="var(--staff-line)" stroke-width="1.1"/>`;
+      });
+
+      scale.forEach(function(n, idx) {
+        const x = 44 + idx * 46;
+        if (idx === 0) {
+          svg += `<line x1="${x - 13}" y1="86" x2="${x + 13}" y2="86" stroke="var(--staff-ink)" stroke-width="1.4"/>`;
+        }
+        const isRoot = idx === 0 || idx === 7;
+        svg += `<ellipse cx="${x}" cy="${n.y}" rx="6.5" ry="4.5" transform="rotate(-18 ${x} ${n.y})" fill="${isRoot ? `var(--primary)` : `var(--staff-ink)`}"/>`;
+        svg += `<text x="${x}" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="500" fill="var(--on-surface)">${n.name}</text>`;
+        svg += `<text x="${x}" y="121" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--secondary)">RH ${n.f}</text>`;
+        if (n.stepLabel) {
+          svg += `<text x="${x - 23}" y="17" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="${n.stepLabel === `H` ? `var(--note-landmark)` : `var(--primary)`}">${n.stepLabel}</text>`;
+        }
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function buildCMajorChordSvg() {
+      const lines = [28, 40, 52, 64, 76];
+      let svg = `<svg viewBox="0 0 420 132" width="420" height="132" role="img" aria-label="C Major Chord stacked on the Treble Staff: C4, E4, G4">`;
+      lines.forEach(function(y) {
+        svg += `<line x1="16" y1="${y}" x2="404" y2="${y}" stroke="var(--staff-line)" stroke-width="1.1"/>`;
+      });
+
+      // Broken arpeggio then stacked block chord
+      const xStart = 60;
+      const arp = [
+        { x: xStart, y: 88, label: `C4 (1)` },
+        { x: xStart + 52, y: 76, label: `E4 (3)` },
+        { x: xStart + 104, y: 64, label: `G4 (5)` }
+      ];
+      arp.forEach(function(n, idx) {
+        if (idx === 0) svg += `<line x1="${n.x - 13}" y1="88" x2="${n.x + 13}" y2="88" stroke="var(--staff-ink)" stroke-width="1.4"/>`;
+        svg += `<ellipse cx="${n.x}" cy="${n.y}" rx="6.5" ry="4.5" transform="rotate(-18 ${n.x} ${n.y})" fill="var(--primary)"/>`;
+        svg += `<text x="${n.x}" y="112" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--on-surface)">${n.label}</text>`;
+      });
+
+      svg += `<text x="225" y="58" text-anchor="middle" font-family="var(--font-headline)" font-size="18" fill="var(--on-surface-variant)">→</text>`;
+
+      // Stacked triad at x = 295
+      const cx = 295;
+      svg += `<line x1="${cx - 14}" y1="88" x2="${cx + 14}" y2="88" stroke="var(--staff-ink)" stroke-width="1.4"/>`;
+      [88, 76, 64].forEach(function(y) {
+        svg += `<ellipse cx="${cx}" cy="${y}" rx="7.5" ry="5" transform="rotate(-18 ${cx} ${y})" fill="var(--secondary)"/>`;
+      });
+      svg += `<line x1="${cx + 7}" y1="88" x2="${cx + 7}" y2="28" stroke="var(--secondary)" stroke-width="1.8"/>`;
+      svg += `<text x="${cx}" y="112" text-anchor="middle" font-family="var(--font-headline)" font-size="11.5" font-weight="600" fill="var(--secondary)">C Major Chord</text>`;
+      svg += `<text x="${cx + 68}" y="58" font-family="var(--font-mono)" font-size="10.5" fill="var(--on-surface-variant)">Line–Line–Line</text>`;
+      svg += `<text x="${cx + 68}" y="74" font-family="var(--font-mono)" font-size="10.5" fill="var(--on-surface-variant)">Fingers 1–3–5</text>`;
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    /* ==========================================================================
+       8. MODULE 5: HAPPY BIRTHDAY INTERACTIVE SCORE & PLAY-ALONG
+       ========================================================================== */
+    function renderHappyBirthdayScore() {
+      const host = document.getElementById(`happy-birthday-score-host`);
+      if (!host) return;
+
+      // Two rows of 4+5 bars on clean SVG treble staff
+      const row1 = HAPPY_BIRTHDAY_NOTES.slice(0, 12); // pickup + bars 1..4 (part)
+      const row2 = HAPPY_BIRTHDAY_NOTES.slice(12);    // pickup to phrase 3 + bars 5..8
+
+      const width = 820;
+      const height = 278;
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Sheet Music for Happy Birthday to You in C Major, 3/4 Time">`;
+
+      svg += drawScoreRow(row1, 0, 32, true);
+      svg += drawScoreRow(row2, 12, 158, false);
+
+      svg += `</svg>`;
+      host.innerHTML = svg;
+    }
+
+    function drawScoreRow(notes, indexOffset, topY, showMeter) {
+      let out = ``;
+      const lines = [0, 12, 24, 36, 48].map(function(d) { return topY + d; });
+
+      lines.forEach(function(y) {
+        out += `<line x1="20" y1="${y}" x2="800" y2="${y}" stroke="var(--staff-line)" stroke-width="1.1"/>`;
+      });
+
+      // Treble clef
+      out += `<g transform="translate(24, ${topY - 10}) scale(0.82)"><path d="M 16 68 C 8 68, 4 60, 8 52 C 12 44, 24 44, 25 54 C 26 63, 18 69, 10 66 C 2 62, 1 48, 11 36 C 20 25, 22 14, 18 5 C 15 -2, 11 4, 12 16 L 14 76 C 14 84, 8 88, 4 84 C 1 81, 4 76, 8 78" fill="none" stroke="var(--staff-ink)" stroke-width="2.4" stroke-linecap="round"/></g>`;
+
+      if (showMeter) {
+        out += `<text x="64" y="${topY + 21}" text-anchor="middle" font-family="var(--font-headline)" font-size="21" font-weight="600" fill="var(--primary)">3</text>`;
+        out += `<text x="64" y="${topY + 44}" text-anchor="middle" font-family="var(--font-headline)" font-size="21" font-weight="600" fill="var(--primary)">4</text>`;
+      }
+
+      const startX = showMeter ? 98 : 78;
+      const stepX = (770 - startX) / notes.length;
+
+      let prevBar = notes[0].bar;
+      notes.forEach(function(n, localIdx) {
+        const globalIdx = indexOffset + localIdx;
+        const x = startX + localIdx * stepX;
+
+        if (n.bar !== prevBar) {
+          out += `<line x1="${x - stepX * 0.46}" y1="${topY}" x2="${x - stepX * 0.46}" y2="${topY + 48}" stroke="var(--staff-ink)" stroke-width="1.2"/>`;
+          prevBar = n.bar;
+        }
+
+        const keyObj = PIANO_KEYS.find(function(k) { return k.id === n.note; });
+        // F5 is top line (topY + 0), step 17 -> y = topY + (17 - step)*6
+        const y = topY + (17 - keyObj.step) * 6;
+
+        const isActive = songPlayCursor === globalIdx || (guidedModeActive && guidedIndex === globalIdx);
+        const isDone = guidedModeActive && globalIdx < guidedIndex;
+        const color = isActive ? `var(--note-active)` : (isDone ? `var(--note-done)` : `var(--staff-ink)`);
+
+        if (isActive) {
+          out += `<rect x="${x - 16}" y="${topY - 14}" width="32" height="78" rx="4" fill="var(--primary-container)"/>`;
+        }
+
+        // Notehead
+        const isOpen = n.type === `half` || n.type === `dotted-half`;
+        out += `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="4.5" transform="rotate(-18 ${x} ${y})" fill="${isOpen ? `var(--surface-container-low)` : color}" stroke="${color}" stroke-width="${isOpen ? `2` : `0`}"/>`;
+
+        // Dot for dotted-half
+        if (n.type === `dotted-half`) {
+          out += `<circle cx="${x + 11}" cy="${y}" r="2.2" fill="${color}"/>`;
+        }
+
+        // Stem (down if >= B4 step 13)
+        const stemDown = keyObj.step >= 13;
+        if (stemDown) {
+          out += `<line x1="${x - 5.5}" y1="${y + 1}" x2="${x - 5.5}" y2="${y + 26}" stroke="${color}" stroke-width="1.6"/>`;
+        } else {
+          out += `<line x1="${x + 5.5}" y1="${y - 1}" x2="${x + 5.5}" y2="${y - 26}" stroke="${color}" stroke-width="1.6"/>`;
+        }
+
+        // Beam connecting eighth note pairs
+        if (n.type === `eighth` && notes[localIdx + 1] && notes[localIdx + 1].type === `eighth` && notes[localIdx + 1].bar === n.bar) {
+          const nextKey = PIANO_KEYS.find(function(k) { return k.id === notes[localIdx + 1].note; });
+          const y1 = stemDown ? y + 26 : y - 26;
+          const nextY = topY + (17 - nextKey.step) * 6;
+          const nextStemDown = nextKey.step >= 13;
+          const y2 = nextStemDown ? nextY + 26 : nextY - 26;
+          const x1 = stemDown ? x - 5.5 : x + 5.5;
+          const x2 = nextStemDown ? (x + stepX) - 5.5 : (x + stepX) + 5.5;
+          out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="3.2"/>`;
+        }
+
+        // Lyrics & optional note name
+        out += `<text x="${x}" y="${topY + 72}" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="${isActive ? `700` : `400`}" fill="var(--on-surface)">${n.lyric}</text>`;
+        if (showSongNoteLabels) {
+          out += `<text x="${x}" y="${topY + 86}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="${color}">${n.note}</text>`;
+        }
+      });
+
+      // Final double barline + C Major chord cue on row 2
+      if (!showMeter) {
+        out += `<line x1="788" y1="${topY}" x2="788" y2="${topY + 48}" stroke="var(--staff-ink)" stroke-width="1.2"/>`;
+        out += `<line x1="794" y1="${topY}" x2="794" y2="${topY + 48}" stroke="var(--staff-ink)" stroke-width="2.8"/>`;
+        out += `<text x="765" y="${topY + 102}" text-anchor="end" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--secondary)">+ C Major Chord (C–E–G)</text>`;
+      }
+
+      return out;
+    }
+
+    function toggleSongNoteLabels() {
+      showSongNoteLabels = !showSongNoteLabels;
+      const btn = document.getElementById(`song-labels-btn`);
+      if (btn) btn.textContent = showSongNoteLabels ? `Note Names: On` : `Note Names: Off`;
+      renderHappyBirthdayScore();
+    }
+
+    function togglePlayHappyBirthday() {
+      if (isPlayingSong) {
+        stopAllSequencers();
+        return;
+      }
+      stopAllSequencers();
+      isPlayingSong = true;
+      const btn = document.getElementById(`play-song-btn`);
+      const status = document.getElementById(`guided-status-text`);
+      if (btn) btn.textContent = `Stop Playback`;
+      if (status) status.textContent = `Playing “Happy Birthday to You” at 105 BPM…`;
+
+      const beatMs = 60000 / 105;
+      let elapsed = 0;
+
+      HAPPY_BIRTHDAY_NOTES.forEach(function(item, idx) {
+        const t = setTimeout(function() {
+          songPlayCursor = idx;
+          pressPianoKey(item.note);
+          renderHappyBirthdayScore();
+          const prog = document.getElementById(`guided-progress-tag`);
+          if (prog) prog.textContent = `Playing ${idx + 1} / ${HAPPY_BIRTHDAY_NOTES.length}`;
+          setTimeout(function() { releasePianoKey(item.note); }, Math.max(item.dur * beatMs * 0.78, 120));
+        }, elapsed);
+        songTimers.push(t);
+        elapsed += item.dur * beatMs;
+      });
+
+      // Final C Major Chord accompaniment
+      const chordTimer = setTimeout(function() {
+        playCMajorChordDemo();
+        if (status) status.textContent = `Finished with a C Major Chord (C4–E4–G4)!`;
+      }, elapsed + 80);
+      songTimers.push(chordTimer);
+
+      const endTimer = setTimeout(function() {
+        isPlayingSong = false;
+        songPlayCursor = -1;
+        if (btn) btn.textContent = `Listen to Song`;
+        renderHappyBirthdayScore();
+      }, elapsed + 1300);
+      songTimers.push(endTimer);
+    }
+
+    function startGuidedHappyBirthday() {
+      stopAllSequencers();
+      guidedModeActive = true;
+      guidedIndex = 0;
+      guidedWaitingChord = false;
+      updateGuidedPrompt();
+    }
+
+    function updateGuidedPrompt() {
+      const status = document.getElementById(`guided-status-text`);
+      const prog = document.getElementById(`guided-progress-tag`);
+      const mod5 = MODULES[4];
+
+      if (guidedWaitingChord) {
+        mod5.targetKeys = [`C4`, `E4`, `G4`];
+        mod5.fingerHints = { C4: `1`, E4: `3`, G4: `5` };
+        if (status) status.textContent = `Final step: Play C4, E4, and G4 (or click “Play C Major Chord”) to finish the song!`;
+        if (prog) prog.textContent = `25 / 25 notes · Play C Chord`;
+      } else if (guidedIndex < HAPPY_BIRTHDAY_NOTES.length) {
+        const target = HAPPY_BIRTHDAY_NOTES[guidedIndex];
+        mod5.targetKeys = [target.note];
+        mod5.fingerHints = {};
+        mod5.fingerHints[target.note] = `RH ${target.finger}`;
+        if (status) status.textContent = `Next note: Play ${target.note} (“${target.lyric}”, ${target.type} note, finger ${target.finger})`;
+        if (prog) prog.textContent = `${guidedIndex} / ${HAPPY_BIRTHDAY_NOTES.length} notes`;
+      }
+      buildPianoKeyboard(mod5);
+      renderHappyBirthdayScore();
+    }
+
+    function handleGuidedNoteInput(noteId) {
+      if (guidedWaitingChord) {
+        if (noteId === `C4` || noteId === `E4` || noteId === `G4`) {
+          const recent = liveNotesBuffer.slice(-3).map(function(n) { return n.id; });
+          if (recent.indexOf(`C4`) !== -1 && recent.indexOf(`E4`) !== -1 && recent.indexOf(`G4`) !== -1) {
+            guidedModeActive = false;
+            guidedWaitingChord = false;
+            recordPracticeMilestone(`completed_happy_birthday_guided`);
+            const status = document.getElementById(`guided-status-text`);
+            const prog = document.getElementById(`guided-progress-tag`);
+            if (status) status.textContent = `Well done! You played all of “Happy Birthday to You” plus the C Major Chord!`;
+            if (prog) prog.textContent = `Song Complete!`;
+          }
+        }
+        return;
+      }
+
+      const target = HAPPY_BIRTHDAY_NOTES[guidedIndex];
+      if (target && noteId === target.note) {
+        guidedIndex++;
+        if (guidedIndex >= HAPPY_BIRTHDAY_NOTES.length) {
+          guidedWaitingChord = true;
+        }
+        updateGuidedPrompt();
+      }
+    }
+
+    /* Demo audio helpers */
+    function playLandmarkSequence() {
+      stopAllSequencers();
+      const seq = [`F3`, `C4`, `G4`];
+      seq.forEach(function(n, idx) {
+        const t = setTimeout(function() {
+          pressPianoKey(n);
+          setTimeout(function() { releasePianoKey(n); }, 550);
+        }, idx * 700);
+        songTimers.push(t);
+      });
+    }
+
+    function playIntervalDemo(type) {
+      stopAllSequencers();
+      const map = { '2nd': `D4`, '3rd': `E4`, '4th': `F4`, '5th': `G4` };
+      const second = map[type] || `D4`;
+      pressPianoKey(`C4`);
+      setTimeout(function() { releasePianoKey(`C4`); }, 450);
+      const t = setTimeout(function() {
+        pressPianoKey(second);
+        setTimeout(function() { releasePianoKey(second); }, 650);
+      }, 550);
+      songTimers.push(t);
+    }
+
+    function playCMajorScaleDemo() {
+      stopAllSequencers();
+      const notes = [`C4`, `D4`, `E4`, `F4`, `G4`, `A4`, `B4`, `C5`];
+      notes.forEach(function(n, idx) {
+        const t = setTimeout(function() {
+          pressPianoKey(n);
+          setTimeout(function() { releasePianoKey(n); }, 320);
+        }, idx * 380);
+        songTimers.push(t);
+      });
+    }
+
+    function playCMajorChordDemo() {
+      const chord = [`C4`, `E4`, `G4`];
+      chord.forEach(function(n) {
+        playTone(n, 1.3);
+        const keyBtn = document.querySelector(`.piano-keyboard [data-note="${n}"]`);
+        if (keyBtn) keyBtn.classList.add(`is-active`);
+      });
+      cChordChallengeDone = true;
+      recordPracticeMilestone(`played_c_major_chord`);
+      const readoutEl = document.getElementById(`live-note-readout`);
+      if (readoutEl) readoutEl.textContent = `Playing C Major Chord: C4 + E4 + G4 (Treble Clef)`;
+      renderLiveStaff(chord);
+
+      setTimeout(function() {
+        chord.forEach(function(n) {
+          const keyBtn = document.querySelector(`.piano-keyboard [data-note="${n}"]`);
+          if (keyBtn) keyBtn.classList.remove(`is-active`);
+        });
+      }, 900);
+    }
+
+    function toggleMetronome() {
+      const btn = document.getElementById(`metronome-toggle-btn`);
+      const readout = document.getElementById(`metronome-beat-readout`);
+      if (metronomeTimer) {
+        clearInterval(metronomeTimer);
+        metronomeTimer = null;
+        if (btn) btn.textContent = `Play 3/4 Beat (96 BPM)`;
+        if (readout) readout.textContent = `Metronome stopped · 3/4 time counts 1 – 2 – 3 per measure.`;
+        return;
+      }
+
+      metronomeBeat = 0;
+      if (btn) btn.textContent = `Stop Metronome`;
+      const intervalMs = 60000 / 96;
+
+      function tick() {
+        const beatInBar = (metronomeBeat % 3) + 1;
+        const ctx = getAudioContext();
+        if (ctx) {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = `sine`;
+          osc.frequency.setValueAtTime(beatInBar === 1 ? 880 : 587, now);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+        if (readout) {
+          readout.textContent = `3/4 Beat: ${beatInBar === 1 ? `1 (STRONG)` : beatInBar} — try playing keys on the beat!`;
+        }
+        metronomeBeat++;
+      }
+
+      tick();
+      metronomeTimer = setInterval(tick, intervalMs);
+    }
+
+    function stopAllSequencers() {
+      songTimers.forEach(function(t) { clearTimeout(t); });
+      songTimers = [];
+      isPlayingSong = false;
+      songPlayCursor = -1;
+      guidedModeActive = false;
+      guidedWaitingChord = false;
+      if (metronomeTimer) {
+        clearInterval(metronomeTimer);
+        metronomeTimer = null;
+      }
+      const playBtn = document.getElementById(`play-song-btn`);
+      if (playBtn) playBtn.textContent = `Listen to Song`;
+    }
+
+    /* ==========================================================================
+       9. QUIZ ENGINE (NO 5/5 GATE — ANY SCORE UNLOCKS NEXT MODULE)
+       ========================================================================== */
+    let draftQuizSelections = {}; // { [moduleId]: { [questionId]: optionIndex } }
+
+    function renderQuizView(mod, session) {
+      const host = document.getElementById(`quiz-questions-host`);
+      const banner = document.getElementById(`quiz-result-banner`);
+      const submitBtn = document.getElementById(`quiz-submit-btn`);
+      const nextBtn = document.getElementById(`next-module-btn`);
+      const errEl = document.getElementById(`quiz-submit-error`);
+      if (!host) return;
+
+      if (errEl) errEl.classList.add(`hidden`);
+
+      const savedQuiz = session.quizzes ? session.quizzes[String(mod.id)] : null;
+      const isSubmitted = Boolean(savedQuiz && savedQuiz.submitted);
+
+      if (!draftQuizSelections[mod.id]) {
+        draftQuizSelections[mod.id] = {};
+      }
+      if (isSubmitted) {
+        savedQuiz.answers.forEach(function(a) {
+          draftQuizSelections[mod.id][a.questionId] = a.selectedIndex;
+        });
+      }
+
+      host.innerHTML = mod.questions.map(function(q, qIdx) {
+        const selectedIdx = draftQuizSelections[mod.id][q.id];
+        const savedAns = isSubmitted
+          ? savedQuiz.answers.find(function(a) { return a.questionId === q.id; })
+          : null;
+
+        const optionsHtml = q.options.map(function(optText, optIdx) {
+          const isChosen = selectedIdx === optIdx;
+          let extraClass = isChosen ? `is-selected` : ``;
+          if (isSubmitted) {
+            if (optIdx === q.correctIndex) {
+              extraClass = `is-correct`;
+            } else if (isChosen && optIdx !== q.correctIndex) {
+              extraClass = `is-wrong`;
+            }
+          }
+
+          return `
+            <label class="option-label ${extraClass}">
+              <input
+                type="radio"
+                name="${q.id}"
+                value="${optIdx}"
+                ${isChosen ? `checked` : ``}
+                ${isSubmitted ? `disabled` : ``}
+                onchange="selectQuizOption(${mod.id}, '${q.id}', ${optIdx})"
+              >
+              <span>${optText}</span>
+            </label>
+          `;
+        }).join(``);
+
+        let statusTag = ``;
+        if (isSubmitted && savedAns) {
+          statusTag = savedAns.isCorrect
+            ? `<span class="tag">Correct</span>`
+            : `<span class="tag tag-warn">Incorrect — see green answer</span>`;
+        }
+
+        return `
+          <div class="question-card">
+            <div class="question-header">
+              <span class="label-quiet">Question ${qIdx + 1} of ${mod.questions.length}</span>
+              ${statusTag}
+            </div>
+            <p class="subhead-title">${q.prompt}</p>
+            <div class="options-grid">
+              ${optionsHtml}
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      updateQuizAnsweredCount(mod);
+
+      if (isSubmitted) {
+        if (banner) {
+          const isLast = mod.id === MODULES.length;
+          banner.classList.remove(`hidden`);
+          banner.innerHTML = `
+            <div>
+              <span class="label-quiet">Module ${mod.id} Quiz Recorded (${formatShortTime(savedQuiz.submittedAt)})</span>
+              <h2 class="subhead-title" style="margin-top: 2px;">You scored <strong>${savedQuiz.score} out of ${savedQuiz.total}</strong></h2>
+              <p class="caption-sage">${isLast
+                ? `You have completed all 5 modules of the study! You can now review or export your full study data.`
+                : `Your score has been saved and Module ${mod.id + 1} is now unlocked.`}</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              ${isLast
+                ? `<button type="button" class="btn btn-primary" onclick="toggleStudyDataPanel(true)">Export Study Data</button>`
+                : `<button type="button" class="btn btn-primary" onclick="goToNextModule()">Go to Module ${mod.id + 1}</button>`
+              }
+            </div>
+          `;
+        }
+        if (submitBtn) submitBtn.classList.add(`hidden`);
+        if (nextBtn) {
+          nextBtn.textContent = mod.id === MODULES.length ? `View & Export Study Data` : `Continue to Module ${mod.id + 1}`;
+          nextBtn.classList.remove(`hidden`);
+        }
+      } else {
+        if (banner) banner.classList.add(`hidden`);
+        if (submitBtn) submitBtn.classList.remove(`hidden`);
+        if (nextBtn) nextBtn.classList.add(`hidden`);
+      }
+    }
+
+    function selectQuizOption(moduleId, questionId, optionIndex) {
+      if (!draftQuizSelections[moduleId]) draftQuizSelections[moduleId] = {};
+      draftQuizSelections[moduleId][questionId] = optionIndex;
+
+      const mod = MODULES.find(function(m) { return m.id === moduleId; });
+      if (!mod) return;
+
+      // Update visual selection classes without wiping focus
+      const radios = document.querySelectorAll(`input[name="${questionId}"]`);
+      radios.forEach(function(r) {
+        const lbl = r.closest(`.option-label`);
+        if (lbl) {
+          lbl.classList.toggle(`is-selected`, Number(r.value) === optionIndex);
+        }
+      });
+
+      updateQuizAnsweredCount(mod);
+    }
+
+    function updateQuizAnsweredCount(mod) {
+      const readout = document.getElementById(`quiz-status-readout`);
+      if (!readout) return;
+      const sels = draftQuizSelections[mod.id] || {};
+      const answered = mod.questions.filter(function(q) {
+        return typeof sels[q.id] === `number`;
+      }).length;
+      readout.textContent = `${answered} / ${mod.questions.length} answered`;
+    }
+
+    function submitModuleQuiz(event) {
+      event.preventDefault();
+      const session = getActiveSession();
+      if (!session) return;
+      const mod = MODULES.find(function(m) { return m.id === session.currentModule; });
+      if (!mod) return;
+
+      const sels = draftQuizSelections[mod.id] || {};
+      const missing = mod.questions.filter(function(q) { return typeof sels[q.id] !== `number`; });
+      const errEl = document.getElementById(`quiz-submit-error`);
+
+      if (missing.length > 0) {
+        if (errEl) {
+          errEl.textContent = `Please answer all 5 questions before submitting (${missing.length} remaining).`;
+          errEl.classList.remove(`hidden`);
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add(`hidden`);
+
+      const submittedAt = nowIso();
+      let score = 0;
+      const answers = mod.questions.map(function(q) {
+        const chosenIdx = sels[q.id];
+        const isCorrect = chosenIdx === q.correctIndex;
+        if (isCorrect) score++;
+        return {
+          questionId: q.id,
+          questionPrompt: q.prompt,
+          selectedIndex: chosenIdx,
+          selectedText: q.options[chosenIdx],
+          correctIndex: q.correctIndex,
+          correctText: q.options[q.correctIndex],
+          isCorrect: isCorrect,
+          answeredAt: submittedAt
+        };
+      });
+
+      if (!session.quizzes) session.quizzes = {};
+      session.quizzes[String(mod.id)] = {
+        submitted: true,
+        submittedAt: submittedAt,
+        score: score,
+        total: mod.questions.length,
+        answers: answers
+      };
+
+      if (!session.moduleTimestamps[String(mod.id)]) {
+        session.moduleTimestamps[String(mod.id)] = { lessonOpenedAt: submittedAt, quizOpenedAt: submittedAt, quizSubmittedAt: submittedAt };
+      } else {
+        session.moduleTimestamps[String(mod.id)].quizSubmittedAt = submittedAt;
+      }
+
+      /* CRITICAL REQUIREMENT: Any score unlocks the next module immediately! */
+      if (mod.id < MODULES.length && session.unlockedUpTo < mod.id + 1) {
+        session.unlockedUpTo = mod.id + 1;
+      }
+
+      persistState();
+      renderWorkspace();
+    }
+
+    /* ==========================================================================
+       10. STUDY DATA VIEW & CSV / JSON EXPORT
+       ========================================================================== */
+    function toggleStudyDataPanel(forceState) {
+      const panel = document.getElementById(`study-data-panel`);
+      if (!panel) return;
+      const shouldShow = typeof forceState === `boolean` ? forceState : panel.classList.contains(`hidden`);
+      if (shouldShow) {
+        panel.classList.remove(`hidden`);
+        renderStudyDataPanel();
+        panel.scrollIntoView({ behavior: `smooth`, block: `start` });
+      } else {
+        panel.classList.add(`hidden`);
+      }
+    }
+
+    function renderStudyDataPanel() {
+      const statsEl = document.getElementById(`study-summary-stats`);
+      const tbody = document.getElementById(`study-log-tbody`);
+      if (!statsEl || !tbody) return;
+
+      const participants = Object.values(appState.sessions || {});
+      let totalQuizzes = 0;
+      let totalCorrect = 0;
+      let totalQuestions = 0;
+
+      participants.forEach(function(p) {
+        Object.values(p.quizzes || {}).forEach(function(q) {
+          if (q && q.submitted) {
+            totalQuizzes++;
+            totalCorrect += q.score;
+            totalQuestions += q.total;
+          }
+        });
+      });
+
+      const avgPct = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+
+      statsEl.innerHTML = `
+        <div class="stat-tile">
+          <div class="label-quiet">Participants recorded</div>
+          <div class="stat-value">${participants.length}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="label-quiet">Quizzes submitted</div>
+          <div class="stat-value">${totalQuizzes}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="label-quiet">Average accuracy</div>
+          <div class="stat-value">${totalQuestions > 0 ? `${avgPct}%` : `—`}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="label-quiet">Total points</div>
+          <div class="stat-value">${totalCorrect} / ${totalQuestions}</div>
+        </div>
+      `;
+
+      if (participants.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="label-quiet">No participant sessions recorded yet. Enter a Participant ID on the start screen to begin.</td></tr>`;
+        return;
+      }
+
+      const rows = [];
+      participants.forEach(function(p) {
+        MODULES.forEach(function(mod) {
+          const ts = (p.moduleTimestamps && p.moduleTimestamps[String(mod.id)]) || {};
+          const q = p.quizzes && p.quizzes[String(mod.id)];
+          if (!ts.lessonOpenedAt && !q) return;
+
+          const breakdown = q
+            ? q.answers.map(function(a, i) { return `Q${i + 1}:${a.isCorrect ? `✓` : `✗`}`; }).join(` `)
+            : `In progress`;
+
+          rows.push(`
+            <tr>
+              <td><strong>${escapeHtml(p.participantId)}</strong></td>
+              <td>Module ${mod.id}: ${mod.shortTitle}</td>
+              <td>${q ? `<strong>${q.score} / ${q.total}</strong>` : `—`}</td>
+              <td class="mono-readout">${formatShortTime(ts.lessonOpenedAt)}</td>
+              <td class="mono-readout">${formatShortTime(ts.quizSubmittedAt)}</td>
+              <td class="mono-readout">${breakdown}</td>
+            </tr>
+          `);
+        });
+      });
+
+      tbody.innerHTML = rows.length > 0
+        ? rows.join(``)
+        : `<tr><td colspan="6" class="label-quiet">Participant registered—no quiz submissions recorded yet.</td></tr>`;
+    }
+
+    function buildStudyCsv() {
+      const headers = [
+        `participant_id`,
+        `session_started_at`,
+        `module_id`,
+        `module_title`,
+        `lesson_opened_at`,
+        `quiz_opened_at`,
+        `quiz_submitted_at`,
+        `module_score`,
+        `module_total`,
+        `question_id`,
+        `selected_option_index`,
+        `selected_option_text`,
+        `correct_option_index`,
+        `is_correct`,
+        `practice_milestones`
+      ];
+
+      const lines = [headers.join(`,`)];
+      const participants = Object.values(appState.sessions || {});
+
+      participants.forEach(function(p) {
+        const milestones = (p.practiceEvents || []).map(function(e) { return `${e.id}@${e.timestamp}`; }).join(`; `);
+        let wroteRow = false;
+
+        MODULES.forEach(function(mod) {
+          const q = p.quizzes && p.quizzes[String(mod.id)];
+          const ts = (p.moduleTimestamps && p.moduleTimestamps[String(mod.id)]) || {};
+          if (q && q.answers) {
+            q.answers.forEach(function(ans) {
+              wroteRow = true;
+              lines.push([
+                csvCell(p.participantId),
+                csvCell(p.startedAt),
+                csvCell(mod.id),
+                csvCell(mod.shortTitle),
+                csvCell(ts.lessonOpenedAt || ``),
+                csvCell(ts.quizOpenedAt || ``),
+                csvCell(q.submittedAt),
+                csvCell(q.score),
+                csvCell(q.total),
+                csvCell(ans.questionId),
+                csvCell(ans.selectedIndex),
+                csvCell(ans.selectedText),
+                csvCell(ans.correctIndex),
+                csvCell(ans.isCorrect),
+                csvCell(milestones)
+              ].join(`,`));
+            });
+          }
+        });
+
+        if (!wroteRow) {
+          lines.push([
+            csvCell(p.participantId),
+            csvCell(p.startedAt),
+            csvCell(p.currentModule),
+            csvCell(`Not yet submitted`),
+            csvCell(``),
+            csvCell(``),
+            csvCell(``),
+            csvCell(``),
+            csvCell(``),
+            csvCell(``),
+            csvCell(``),
+            csvCell(``),
+            csvCell(``),
+            csvCell(``),
+            csvCell(milestones)
+          ].join(`,`));
+        }
+      });
+
+      return lines.join(`\n`);
+    }
+
+    function csvCell(val) {
+      const s = String(val === undefined || val === null ? `` : val);
+      return `"${s.replace(/"/g, `""`)}"`;
+    }
+
+    function triggerDownload(content, contentType, filename) {
+      const fb = document.getElementById(`export-feedback`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: contentType,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        if (fb) fb.textContent = `Exported ${filename} at ${formatShortTime(nowIso())}.`;
+        return;
+      }
+
+      // Standalone GitHub Pages fallback
+      try {
+        const blob = new Blob([content], { type: contentType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        if (fb) fb.textContent = `Downloaded ${filename} at ${formatShortTime(nowIso())}.`;
+      } catch (e) {
+        if (fb) fb.textContent = `Unable to trigger browser download in this preview context.`;
+      }
+    }
+
+    function exportStudyCSV() {
+      const csv = buildStudyCsv();
+      const pid = appState.activeParticipantId || `all-participants`;
+      const safeName = pid.toLowerCase().replace(/[^a-z0-9_-]+/g, `-`);
+      triggerDownload(csv, `text/csv`, `sheet-music-study-${safeName}.csv`);
+    }
+
+    function exportStudyJSON() {
+      const payload = JSON.stringify({
+        exportedAt: nowIso(),
+        studyTitle: `Beginner Sheet Music & Piano Study`,
+        sessions: appState.sessions
+      }, null, 2);
+      const pid = appState.activeParticipantId || `all-participants`;
+      const safeName = pid.toLowerCase().replace(/[^a-z0-9_-]+/g, `-`);
+      triggerDownload(payload, `text/plain`, `sheet-music-study-${safeName}.json`);
+    }
+
+    function resetAllStudyData(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Clear All Data`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Clear All Data`;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      draftQuizSelections = {};
+      persistState();
+      renderStudyDataPanel();
+      renderApp();
+    }
+
+    /* ==========================================================================
+       11. UTILITIES & KEYBOARD LISTENER
+       ========================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, `&#39;`).replace(/"/g, `&quot;`);
+    }
+
+    document.addEventListener(`keydown`, function(e) {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : ``;
+      if (tag === `input` || tag === `textarea` || tag === `select`) return;
+      if (activeModuleTab !== `lesson` || appState.currentScreen !== `workspace`) return;
+      if (e.repeat) return;
+
+      const noteId = KEYBOARD_SHORTCUTS[e.key.toLowerCase()];
+      if (noteId) {
+        pressPianoKey(noteId);
+      }
+    });
+
+    document.addEventListener(`keyup`, function(e) {
+      const noteId = KEYBOARD_SHORTCUTS[e.key.toLowerCase()];
+      if (noteId) {
+        releasePianoKey(noteId);
+      }
+    });
+
+    /* ==========================================================================
+       12. BOOTSTRAP & SHIM READY
+       ========================================================================== */
+    (async function init() {
+      await loadPersistedState();
+      renderApp();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    })();
+  </script>
+</body>
+</html>
